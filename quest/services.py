@@ -1,0 +1,60 @@
+import json
+import os
+import re
+
+MODEL = os.environ.get("AI_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b:free"
+
+
+def fallback(materi):
+    topics = [x.strip() for x in re.split(r"[,;\n]+", materi) if x.strip()][:5]
+    quests = [{"text": f"Study and summarize: {t}"[:200], "minutes": 25} for t in topics]
+    quests.append({"text": "Do mixed practice questions", "minutes": 40})
+    quests.append({"text": "Review notes and key formulas", "minutes": 15})
+    total = sum(q["minutes"] for q in quests)
+    return max(50, min(300, round(total / 2 / 10) * 10)), quests
+
+
+def _ask_ai(title, hours, materi):
+    from openai import OpenAI
+
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
+        raise RuntimeError("API key belum diatur")
+    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key, timeout=60)
+    prompt = (
+        f"You are a friendly study coach. Deadline: {title}. Time left: about {hours} hours. "
+        f"Material: {materi}\n"
+        "Rate how hard this deadline is and give an XP reward from 50 (easy) to 300 (very hard). "
+        "Then write 4-7 small, ordered, realistic quests (understand basics, practice, review). "
+        "Write the quests in the same language as the material. Short, starting with a verb. "
+        'Reply with ONLY a JSON object: {"xp": 120, "quests": [{"t": "quest text", "min": 25}]} '
+        "where min is minutes (5-90)."
+    )
+    resp = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=4000,
+    )
+    raw = resp.choices[0].message.content or ""
+    data = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+    quests = [
+        {"text": str(q.get("t", "")).strip()[:200], "minutes": max(5, min(90, int(q.get("min", 25))))}
+        for q in data["quests"][:8]
+        if str(q.get("t", "")).strip()
+    ]
+    if not quests:
+        raise ValueError("no quests")
+    return max(30, min(300, int(data["xp"]))), quests
+
+
+def make_quests(title, due, materi):
+    """Return (xp, quests, used_ai). Tidak pernah error: kalau AI gagal, pakai quest dasar."""
+    from django.utils import timezone
+
+    hours = max(1, round((due - timezone.now()).total_seconds() / 3600))
+    try:
+        xp, quests = _ask_ai(title, hours, materi)
+        return xp, quests, True
+    except Exception:
+        xp, quests = fallback(materi)
+        return xp, quests, False

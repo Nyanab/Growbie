@@ -1,0 +1,22 @@
+# Environments & Credentials
+env/
+venv/
+.env*
+!.env.example
+
+# Django Database & Cache
+db.sqlite3
+__pycache__/
+*.pyc
+
+# Upload pengguna (foto profil, bukti)
+media/
+
+# OS & IDE Files
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# Data lokal
+data.json

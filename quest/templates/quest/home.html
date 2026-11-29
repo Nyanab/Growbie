@@ -1,0 +1,46 @@
+{% extends "quest/base.html" %}
+{% block title %}Home · Growbie{% endblock %}
+{% block content %}
+<div class="streak">
+  <svg width="16" height="18" viewBox="0 0 24 27" aria-hidden="true"><path d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-5 4-8 1 2 2 3 3 2-1-4-1-6 0-8z" fill="#FF9F43" stroke="#F97316" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  {{ profile.streak }} day{{ profile.streak|pluralize }} streak
+</div>
+
+<main class="home">
+  <header class="top">
+    {% if profile.avatar %}
+      <img class="avatar" src="{{ profile.avatar.url }}" alt="">
+    {% else %}
+      <span class="avatar">{{ profile.initial }}</span>
+    {% endif %}
+    <div class="greet">
+      <h1>Good day, {{ profile.display_name }}!</h1>
+      <p>{% if deadlines %}{{ active_count }} deadline{{ active_count|pluralize }} {{ active_count|pluralize:"is,are" }} waiting. Let's finish one today.{% else %}{{ profile.pet_name }} misses you so much{% endif %}</p>
+    </div>
+    <div class="petbox"><div class="orb pet-orb"></div><b>{{ profile.pet_name }}</b></div>
+  </header>
+
+  <h2>My deadline:</h2>
+  {% if deadlines %}
+    <div class="grid">
+      {% for d in deadlines %}
+      <article class="card {{ d.status }}">
+        <h3>{{ d.title }}</h3>
+        <span class="pill"><i></i>{{ d.time_left }}</span>
+        <p class="date">{{ d.due|date:"d/m/Y" }}</p>
+        <div class="track"><div class="fill" style="width: {{ d.percent }}%"></div></div>
+        <div class="foot">
+          <span>{{ d.done }}/{{ d.total }} quest</span>
+          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3z"/></svg> {{ d.reward_xp }} XP</span>
+          <span class="pct">{{ d.percent }} %</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if extra %}<a class="more" href="#">View {{ extra }} more →</a>{% endif %}
+  {% else %}
+    <p class="empty">Nothing here yet.<br>Tap + to get started!</p>
+  {% endif %}
+</main>
+{% endblock %}
+{% block dock %}{% include "quest/_dock.html" with active="home" %}{% endblock %}

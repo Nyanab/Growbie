@@ -1,0 +1,32 @@
+{% extends "quest/base.html" %}
+{% block title %}Welcome · Growbie{% endblock %}
+{% block content %}
+<main class="welcome">
+  <h1>Welcome to Growbie!</h1>
+  <p class="lead">And lastly, you, Hooman!<br>Add a profile picture so we can get to know you better</p>
+  <form method="post" enctype="multipart/form-data" class="welcome-form">
+    {% csrf_token %}
+    <label class="orb upload-orb" for="id_avatar" id="avatar-orb">
+      <span id="avatar-text">Upload Image</span>
+    </label>
+    <input id="id_avatar" name="avatar" type="file" accept="image/*" class="sr-only">
+    {% for e in form.avatar.errors %}<p class="error">{{ e }}</p>{% endfor %}
+
+    <label for="id_display_name">What should we call you?</label>
+    <input id="id_display_name" name="display_name" type="text" maxlength="40" placeholder="Hooman"
+           value="{{ form.display_name.value|default:'' }}" required>
+    {% for e in form.display_name.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    <button type="submit" class="btn">Okay</button>
+  </form>
+</main>
+<script>
+document.getElementById("id_avatar").addEventListener("change", function () {
+  const f = this.files[0];
+  if (!f) return;
+  const orb = document.getElementById("avatar-orb");
+  orb.style.backgroundImage = "url(" + URL.createObjectURL(f) + ")";
+  orb.classList.add("has-image");
+  document.getElementById("avatar-text").hidden = true;
+});
+</script>
+{% endblock %}
