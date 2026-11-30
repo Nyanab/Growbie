@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -69,3 +70,39 @@ def deadline_add(request):
             messages.info(request, "AI isn't available, so we used basic quests instead.")
         return redirect("home")
     return render(request, "quest/deadline_add.html", {"form": form})
+
+
+def deadline_detail(request, pk):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    deadline = get_object_or_404(
+        Deadline.objects.prefetch_related("quests"),
+        pk=pk
+    )
+
+    return render(request, "quest/deadline_detail.html", {
+        "profile": profile,
+        "deadline": deadline,
+    })
+
+
+@require_POST
+def toggle_quest(request, pk, quest_id):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    quest = get_object_or_404(
+        Quest,
+        pk=quest_id,
+        deadline_id=pk
+    )
+
+    quest.done = not quest.done
+    quest.save(update_fields=["done"])
+
+    return redirect("deadline_detail", pk=pk)
