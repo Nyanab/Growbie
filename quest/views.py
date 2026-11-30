@@ -7,7 +7,8 @@ from django.utils import timezone
 from . import services
 from .forms import DeadlineForm, PetNameForm, YouForm
 from .models import Deadline, Profile, Quest
-
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 
 def get_profile():
     profile, _ = Profile.objects.get_or_create(pk=1)
