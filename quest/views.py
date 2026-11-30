@@ -69,3 +69,9 @@ def deadline_add(request):
             messages.info(request, "AI isn't available, so we used basic quests instead.")
         return redirect("home")
     return render(request, "quest/deadline_add.html", {"form": form})
+
+def profile(request):
+    p = get_profile()
+    if not p.onboarded:
+        return redirect("welcome_pet")
+    return render(request, "quest/profile.html", {"profile": p})
