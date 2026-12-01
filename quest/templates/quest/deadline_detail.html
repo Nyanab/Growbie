@@ -1,0 +1,300 @@
+
+{% extends "quest/base.html" %}
+
+{% block title %}{{ deadline.title }}{% endblock %}
+
+{% block content %}
+
+<style>
+    .detail-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 32px 110px;
+        color: #343434;
+    }
+
+    .detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        margin-bottom: 26px;
+    }
+
+    .detail-header h1 {
+        margin: 0;
+        font-size: 30px;
+        text-align: center;
+    }
+
+    .detail-back {
+        position: absolute;
+        left: 0;
+        color: inherit;
+        text-decoration: none;
+        font-size: 30px;
+    }
+
+    .detail-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .detail-chip {
+        background: #eae7e4;
+        padding: 9px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+    .detail-progress {
+        background: #f0eeec;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .detail-progress-top,
+    .detail-reward {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .detail-progress-top {
+        margin-bottom: 12px;
+    }
+
+    .detail-track {
+        height: 12px;
+        background: #dddddd;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .detail-fill {
+        height: 100%;
+        background: #f5d77d;
+        border-radius: 20px;
+    }
+
+    .detail-small {
+        color: #666666;
+        font-size: 13px;
+        margin: 10px 0 0;
+    }
+
+    .detail-section-title {
+        font-size: 19px;
+        margin: 0 0 14px;
+    }
+
+    .detail-quest-form {
+        margin-bottom: 10px;
+    }
+
+    .detail-quest {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #efedeb;
+        border: none;
+        border-radius: 12px;
+        padding: 15px 18px;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .detail-quest:hover {
+        background: #e6e8e2;
+    }
+
+    .detail-check {
+        width: 22px;
+        height: 22px;
+        border: 2px solid #aaaaaa;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+    }
+
+    .detail-quest.is-done .detail-check {
+        background: #b7cdbb;
+        border-color: #b7cdbb;
+        color: #234b30;
+    }
+
+    .detail-quest.is-done .detail-text {
+        color: #737373;
+    }
+
+    .detail-reward {
+        background: #efedeb;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-top: 22px;
+    }
+
+    .detail-reward strong {
+        white-space: nowrap;
+    }
+
+    .detail-complete {
+        text-align: center;
+        padding: 20px;
+        color: #4a7557;
+        font-weight: 700;
+    }
+
+    .detail-helper {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .detail-finish-button {
+        display: block;
+        margin: 15px auto 0;
+        padding: 12px 35px;
+        border: 1px solid #bbbbbb;
+        border-radius: 12px;
+        background: #eeeeee;
+        color: #888888;
+        font: inherit;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+        .detail-page {
+            padding: 24px 16px 110px;
+        }
+
+        .detail-header h1 {
+            font-size: 23px;
+        }
+
+        .detail-header {
+            padding-left: 30px;
+        }
+    }
+</style>
+
+<main class="detail-page">
+
+    <header class="detail-header">
+        <a class="detail-back"
+           href="{% url 'home' %}"
+           aria-label="Back to Home">‹</a>
+
+        <h1>{{ deadline.title }}</h1>
+    </header>
+
+    <div class="detail-info">
+        <span class="detail-chip">
+            Deadline: {{ deadline.due|date:"d M Y, H:i" }}
+        </span>
+
+        <span class="detail-chip">
+            Materi: {{ deadline.materi|default:"-" }}
+        </span>
+    </div>
+
+    <section class="detail-progress">
+
+        <div class="detail-progress-top">
+            <strong>Progress Tugas</strong>
+            <strong>{{ deadline.percent }}%</strong>
+        </div>
+
+        <div class="detail-track"
+             role="progressbar"
+             aria-label="Progress tugas"
+             aria-valuenow="{{ deadline.percent }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+
+            <div class="detail-fill"
+                 style="width: {{ deadline.percent }}%;">
+            </div>
+
+        </div>
+
+        <p class="detail-small">
+            {{ deadline.done }} dari {{ deadline.total }}
+            quest selesai
+        </p>
+
+    </section>
+
+    <section>
+
+        <h2 class="detail-section-title">
+            Quest Rekomendasi AI
+        </h2>
+
+        {% for quest in deadline.quests.all %}
+
+            <form class="detail-quest-form"
+                  method="post"
+                  action="{% url 'toggle_quest' deadline.pk quest.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="detail-quest {% if quest.done %}is-done{% endif %}"
+                        aria-label="Ubah status quest: {{ quest.text }}">
+
+                    <span class="detail-check" aria-hidden="true">
+                        {% if quest.done %}✓{% endif %}
+                    </span>
+
+                    <span class="detail-text">
+                        {{ quest.text }}
+                    </span>
+
+                </button>
+
+            </form>
+
+        {% empty %}
+            <p>Belum ada quest untuk deadline ini.</p>
+        {% endfor %}
+
+    </section>
+
+    <section class="detail-reward">
+        <span>Hadiah setelah selesai</span>
+        <strong>+{{ deadline.reward_xp }} XP</strong>
+    </section>
+
+    {% if deadline.is_complete %}
+
+        <p class="detail-complete">
+            Semua quest selesai! Great job!
+        </p>
+
+    {% else %}
+
+        <p class="detail-small detail-helper">
+            Selesaikan semua quest untuk mendapatkan XP.
+        </p>
+
+        <button class="detail-finish-button" disabled>
+            Selesaikan Tugas
+        </button>
+
+    {% endif %}
+
+</main>
+
+{% endblock %}
+
+{% block dock %}
+    {% include "quest/_dock.html" with active="deadline" %}
+{% endblock %}
