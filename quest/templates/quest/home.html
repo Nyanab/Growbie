@@ -24,7 +24,7 @@
   {% if deadlines %}
     <div class="grid">
       {% for d in deadlines %}
-      <article class="card {{ d.status }}">
+      <article class="card {{ d.status }}" onclick="window.location.href='{% url 'deadline_detail' d.pk %}'" style="cursor: pointer;">
         <h3>{{ d.title }}</h3>
         <span class="pill"><i></i>{{ d.time_left }}</span>
         <p class="date">{{ d.due|date:"d/m/Y" }}</p>
