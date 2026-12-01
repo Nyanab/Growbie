@@ -115,3 +115,27 @@ def profile(request):
     if not p.onboarded:
         return redirect("welcome_pet")
     return render(request, "quest/profile.html", {"profile": p})
+
+
+def deadline_list(request):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    deadlines = Deadline.objects.prefetch_related("quests").all()
+
+    due_soon = []
+    finished = []
+
+    for deadline in deadlines:
+        if deadline.is_complete:
+            finished.append(deadline)
+        else:
+            due_soon.append(deadline)
+
+    return render(request, "quest/deadline_list.html", {
+        "profile": profile,
+        "due_soon": due_soon,
+        "finished": finished,
+    })
