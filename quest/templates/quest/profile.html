@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growbie | Profile</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            color: #171717;
+            min-height: 100vh;
+            background: linear-gradient(
+                180deg,
+                #fffbea 0%,
+                #fffdf7 45%,
+                #ffe5e9 100%
+            );
+        }
+
+        /* HEADER */
+
+        .header {
+            height: 120px;
+            position: relative;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: -125px;
+            left: -10%;
+            width: 120%;
+            height: 200px;
+            background: #fff9e8;
+            border-radius: 50%;
+            border-bottom: 6px solid #f8e4bb;
+        }
+
+        .header h1 {
+            position: relative;
+            z-index: 2;
+            padding-top: 30px;
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        .bunting {
+            position: absolute;
+            top: 45px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 1;
+        }
+
+        .flag {
+            width: 55px;
+            height: 100px;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            opacity: 0.65;
+        }
+
+        .flag:nth-child(1) { background: #c9f5ed; transform: rotate(15deg); }
+        .flag:nth-child(2) { background: #ffe0c8; transform: rotate(-8deg); }
+        .flag:nth-child(3) { background: #fff0b9; transform: rotate(10deg); }
+        .flag:nth-child(4) { background: #d8f7c5; transform: rotate(-12deg); }
+        .flag:nth-child(5) { background: #c9f5ed; transform: rotate(5deg); }
+        .flag:nth-child(6) { background: #ffe0c8; transform: rotate(-5deg); }
+        .flag:nth-child(7) { background: #fff0b9; transform: rotate(12deg); }
+        .flag:nth-child(8) { background: #d8f7c5; transform: rotate(-10deg); }
+        .flag:nth-child(9) { background: #c9f5ed; transform: rotate(8deg); }
+        .flag:nth-child(10) { background: #ffe0c8; transform: rotate(-12deg); }
+
+        /* MAIN */
+
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 10px 35px 130px;
+        }
+
+        /* PROFILE TOP */
+
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            background: #e2dcff;
+            border: 5px solid white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #5143c8;
+            font-size: 80px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .username {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .status {
+            font-size: 25px;
+            font-weight: 500;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 18px 35px;
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .edit-btn {
+            background: #6b5be8;
+            color: white;
+            box-shadow: 0 5px 12px #b9a9ed;
+        }
+
+        .reset-btn {
+            background: #ffdada;
+            color: #c80000;
+            box-shadow: 0 5px 12px #f5d6a7;
+        }
+
+        /* CONTENT */
+
+        .content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 40px;
+            margin-top: 45px;
+        }
+
+        /* STATS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px 20px;
+        }
+
+        .stat {
+            padding: 10px 5px;
+        }
+
+        .stat h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .stat p {
+            font-size: 22px;
+            font-weight: 500;
+        }
+
+        /* PET */
+
+        .pet-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .pet-circle {
+            width: 275px;
+            height: 275px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                #fff9f5 0%,
+                #ffe0ce 75%
+            );
+            border: 5px solid #ffad94;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+            margin-bottom: 15px;
+        }
+
+        .pet-name {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .pet-status {
+            font-size: 22px;
+        }
+
+        /* BOTTOM NAVIGATION */
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(850px, 90%);
+            height: 90px;
+            background: white;
+            border-radius: 35px;
+            box-shadow: 0 5px 15px #d7c5e8;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 10px 20px;
+            z-index: 10;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: #625879;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #eeeaff;
+        }
+
+        .nav-item.active {
+            background: #e2dcff;
+            color: #6b5be8;
+        }
+
+        .nav-icon {
+            font-size: 25px;
+        }
+
+        .add-btn {
+            position: fixed;
+            bottom: 5px;
+            left: max(calc(50% - 430px), 5%);
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            border: none;
+            background: #6b5be8;
+            color: white;
+            font-size: 75px;
+            font-weight: 300;
+            cursor: pointer;
+            box-shadow: 0 5px 20px #b9a9ed;
+            z-index: 11;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .profile-top {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .user-info {
+                flex-basis: 100%;
+            }
+
+            .profile-actions {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .pet-section {
+                margin-top: 20px;
+            }
+
+            .add-btn {
+                left: 5%;
+                width: 75px;
+                height: 75px;
+                font-size: 50px;
+            }
+
+            .bottom-nav {
+                height: 75px;
+                width: 95%;
+                padding: 5px;
+            }
+
+            .nav-item {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .nav-item span:not(.nav-icon) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .header h1 {
+                font-size: 36px;
+            }
+
+            .avatar {
+                width: 120px;
+                height: 120px;
+                font-size: 60px;
+            }
+
+            .username {
+                font-size: 28px;
+            }
+
+            .status {
+                font-size: 18px;
+            }
+
+            .profile-actions {
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 14px 20px;
+                font-size: 14px;
+            }
+
+            .stats-grid {
+                gap: 20px 10px;
+            }
+
+            .stat h2 {
+                font-size: 18px;
+            }
+
+            .stat p {
+                font-size: 17px;
+            }
+
+            .pet-circle {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="bunting">
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+            <div class="flag"></div>
+        </div>
+
+        <h1>Profile</h1>
+    </header>
+
+    <main class="container">
+
+        <!-- PROFILE INFORMATION -->
+        <section class="profile-top">
+
+            <div class="avatar">
+                {{ username|default:"M"|first|upper }}
+            </div>
+
+            <div class="user-info">
+                <h2 class="username" id="username">
+                    {{ username|default:"my_name" }}
+                </h2>
+
+                <p class="status" id="status">
+                    {{ status|default:"Procrastinator in Training" }}
+                </p>
+            </div>
+
+            <div class="profile-actions">
+                <button class="btn edit-btn" onclick="editProfile()">
+                    Edit Profile
+                </button>
+
+                <button class="btn reset-btn" onclick="resetData()">
+                    Reset data
+                </button>
+            </div>
+
+        </section>
+
+        <!-- PROFILE CONTENT -->
+        <section class="content">
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat">
+                    <h2>Joined on</h2>
+                    <p>{{ joined_on|default:"12/12/2026" }}</p>
+                </div>
+
+                <div class="stat">
+                    <h2>Finished Deadline</h2>
+                    <p>{{ finished_deadlines|default:"67 tasks" }}</p>
+                </div>
+
+                <div class="stat">
+                    <h2>XP Obtained</h2>
+                    <p>{{ xp|default:"1000 XP" }}</p>
+                </div>
+
+                <div class="stat">
+                    <h2>Unfinished Deadline</h2>
+                    <p>{{ unfinished_deadlines|default:"67 tasks" }}</p>
+                </div>
+
+                <div class="stat">
+                    <h2>Highest Streak Count</h2>
+                    <p>{{ highest_streak|default:"67 days" }}</p>
+                </div>
+
+            </div>
+
+            <!-- PET -->
+            <div class="pet-section">
+
+                <div class="pet-circle">
+                    {{ pet_emoji|default:"🐣" }}
+                </div>
+
+                <h2 class="pet-name">
+                    {{ pet_name|default:"my_pet" }}
+                </h2>
+
+                <p class="pet-status">
+                    {{ pet_status|default:"Offspring" }}
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ADD BUTTON -->
+    <button class="add-btn" onclick="addQuest()" title="Add Quest">
+        +
+    </button>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+
+        <a href="#" class="nav-item">
+            <span class="nav-icon">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a href="#" class="nav-item">
+            <span class="nav-icon">♧</span>
+            <span>Pet</span>
+        </a>
+
+        <a href="#" class="nav-item">
+            <span class="nav-icon">▤</span>
+            <span>Deadline</span>
+        </a>
+
+        <a href="#" class="nav-item active">
+            <span class="nav-icon">♙</span>
+            <span>Profile</span>
+        </a>
+
+    </nav>
+
+    <script>
+        function editProfile() {
+            const newName = prompt("Enter your new username:");
+
+            if (newName && newName.trim() !== "") {
+                document.getElementById("username").textContent = newName;
+            }
+
+            const newStatus = prompt("Enter your new status:");
+
+            if (newStatus && newStatus.trim() !== "") {
+                document.getElementById("status").textContent = newStatus;
+            }
+        }
+
+        function resetData() {
+            const confirmation = confirm(
+                "Are you sure you want to reset your data?"
+            );
+
+            if (confirmation) {
+                alert("Reset functionality will be connected to Django later!");
+            }
+        }
+
+        function addQuest() {
+            alert("Add Quest functionality will be connected later!");
+        }
+    </script>
+
+</body>
+</html>

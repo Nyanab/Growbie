@@ -1,6 +1,8 @@
+
 from datetime import timedelta
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -106,3 +108,10 @@ def toggle_quest(request, pk, quest_id):
     quest.save(update_fields=["done"])
 
     return redirect("deadline_detail", pk=pk)
+
+
+def profile(request):
+    p = get_profile()
+    if not p.onboarded:
+        return redirect("welcome_pet")
+    return render(request, "quest/profile.html", {"profile": p})
