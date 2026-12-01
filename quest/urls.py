@@ -9,5 +9,4 @@ urlpatterns = [
     path("deadline/new/", views.deadline_add, name="deadline_add"),
     path("deadline/<int:pk>/", views.deadline_detail, name="deadline_detail"),
     path("deadline/<int:pk>/quest/<int:quest_id>/toggle/", views.toggle_quest, name="toggle_quest"),
-
 ]
