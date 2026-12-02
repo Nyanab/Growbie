@@ -1,3 +1,4 @@
+from django.utils import timezone
 import json
 import os
 import re
@@ -59,3 +60,16 @@ def make_quests(title, due, materi):
         print(f"[AI ERROR] {type(e).__name__}: {e}")
         xp, quests = fallback(materi)
         return xp, quests, False
+
+
+def register_activity(profile):
+    """Call this whenever the player completes a quest."""
+    today = timezone.localdate()
+    if profile.last_active == today:
+        return
+    if profile.last_active and (today - profile.last_active).days == 1:
+        profile.streak += 1
+    else:
+        profile.streak = 1
+    profile.last_active = today
+    profile.save()

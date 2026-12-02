@@ -17,6 +17,17 @@ class Profile(models.Model):
     def initial(self):
         return (self.display_name[:1] or "?").upper()
 
+    last_active = models.DateField(null=True, blank=True)
+
+    @property
+    def streak_now(self):
+        """Streak shown on Home: 0 if yesterday was missed."""
+        from django.utils import timezone
+        if not self.last_active:
+            return 0
+        gap = (timezone.localdate() - self.last_active).days
+        return self.streak if gap <= 1 else 0
+
 
 class Deadline(models.Model):
     title = models.CharField(max_length=100)
