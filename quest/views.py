@@ -1,14 +1,16 @@
+
 from datetime import timedelta
 
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from . import services
 from .forms import DeadlineForm, PetNameForm, YouForm
 from .models import Deadline, Profile, Quest
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+
 
 def get_profile():
     profile, _ = Profile.objects.get_or_create(pk=1)
@@ -71,8 +73,69 @@ def deadline_add(request):
         return redirect("home")
     return render(request, "quest/deadline_add.html", {"form": form})
 
+
+def deadline_detail(request, pk):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    deadline = get_object_or_404(
+        Deadline.objects.prefetch_related("quests"),
+        pk=pk
+    )
+
+    return render(request, "quest/deadline_detail.html", {
+        "profile": profile,
+        "deadline": deadline,
+    })
+
+
+@require_POST
+def toggle_quest(request, pk, quest_id):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    quest = get_object_or_404(
+        Quest,
+        pk=quest_id,
+        deadline_id=pk
+    )
+
+    quest.done = not quest.done
+    quest.save(update_fields=["done"])
+
+    return redirect("deadline_detail", pk=pk)
+
+
 def profile(request):
     p = get_profile()
     if not p.onboarded:
         return redirect("welcome_pet")
     return render(request, "quest/profile.html", {"profile": p})
+
+
+def deadline_list(request):
+    profile = get_profile()
+
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    deadlines = Deadline.objects.prefetch_related("quests").all()
+
+    due_soon = []
+    finished = []
+
+    for deadline in deadlines:
+        if deadline.is_complete:
+            finished.append(deadline)
+        else:
+            due_soon.append(deadline)
+
+    return render(request, "quest/deadline_list.html", {
+        "profile": profile,
+        "due_soon": due_soon,
+        "finished": finished,
+    })
