@@ -55,6 +55,7 @@ def make_quests(title, due, materi):
     try:
         xp, quests = _ask_ai(title, hours, materi)
         return xp, quests, True
-    except Exception:
+    except Exception as e:
+        print(f"[AI ERROR] {type(e).__name__}: {e}")
         xp, quests = fallback(materi)
         return xp, quests, False
