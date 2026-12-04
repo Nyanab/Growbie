@@ -1,0 +1,298 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Growbie - Virtual Pet</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+        .pet-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        .stage-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .xp-wallet {
+            font-size: 16px;
+            color: #555;
+            margin: 8px 0 20px;
+        }
+        /* Area Karakter Pet */
+        .pet-stage-area {
+            background: #fafafa;
+            border: 2px dashed #e0e0e0;
+            border-radius: 16px;
+            padding: 30px 10px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        .pet-visual {
+            font-size: 96px;
+            display: inline-block;
+            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        /* Animasi saat pet makan */
+        .pet-eat-anim {
+            transform: scale(1.22) rotate(-6deg);
+        }
+        /* Progress Bar Evolusi */
+        .progress-wrapper {
+            background: #e0e0e0;
+            border-radius: 12px;
+            height: 18px;
+            width: 100%;
+            overflow: hidden;
+            margin: 10px 0 6px;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #66bb6a, #43a047);
+            height: 100%;
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+        .progress-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        /* Tombol Feed */
+        .feed-button {
+            background: #ff9800;
+            color: #fff;
+            border: none;
+            padding: 15px 24px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 14px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #e65100;
+            transition: all 0.1s;
+        }
+        .feed-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #e65100;
+        }
+        .feed-button:disabled {
+            background: #bdbdbd;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .hint-text {
+            font-size: 12px;
+            color: #888;
+            margin-top: 10px;
+        }
+        /* Commitment Badge */
+        .commitment-box {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fff8e1;
+            border: 1px solid #ffca28;
+            border-radius: 12px;
+            color: #f57f17;
+            font-weight: bold;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="pet-container">
+    <!-- Info Stage Evolusi -->
+    <div class="stage-badge">
+        Evolution Stage <span id="pet-stage">{{ profile.pet_stage }}</span>
+    </div>
+
+    <h2>My Growbie</h2>
+
+    <!-- Saldo XP yang dimiliki user -->
+    <div class="xp-wallet">
+        Saldo XP Kamu: <strong><span id="xp-balance">{{ profile.xp_balance }}</span> XP</strong>
+    </div>
+
+    <!-- Area Pet yang bisa di-tap -->
+    <div id="pet-area" class="pet-stage-area" title="Tap untuk memberi makan!">
+        <div id="pet-visual" class="pet-visual">
+            {% if profile.pet_stage == 1 %}🥚
+            {% elif profile.pet_stage == 2 %}🐣
+            {% else %}🐉{% endif %}
+        </div>
+    </div>
+
+    <!-- Progress Bar menuju evolusi selanjutnya -->
+    <div class="progress-wrapper">
+        <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <div class="progress-label">
+        XP Makanan: <strong id="pet-food-xp">{{ profile.pet_food_xp }}</strong>
+        <span id="next-target-text">
+            {% if profile.next_evolution_target %}
+                / {{ profile.next_evolution_target }} XP
+            {% else %}
+                (Evolusi Maksimal!)
+            {% endif %}
+        </span>
+    </div>
+
+    <!-- Tombol Feed -->
+    <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
+        🍖 Feed Growbie (-5 XP)
+    </button>
+    <div class="hint-text">
+        Tekan tombol <b>Spasi</b> di keyboard atau <b>Tap</b> pet berulang kali!
+    </div>
+
+    <!-- Commitment Badge (Muncul setelah evolusi terakhir) -->
+    <div id="commitment-box" class="commitment-box" {% if not profile.commitment_badge_roman %}style="display: none;"{% endif %}>
+        🏅 <span id="commitment-name">{{ profile.commitment_badge_roman }}</span>
+    </div>
+</div>
+
+<script>
+    const feedBtn = document.getElementById('feed-btn');
+    const petArea = document.getElementById('pet-area');
+    const petVisual = document.getElementById('pet-visual');
+    const xpBalanceEl = document.getElementById('xp-balance');
+    const petFoodXpEl = document.getElementById('pet-food-xp');
+    const petStageEl = document.getElementById('pet-stage');
+    const nextTargetTextEl = document.getElementById('next-target-text');
+    const progressFill = document.getElementById('progress-fill');
+    const commitmentBox = document.getElementById('commitment-box');
+    const commitmentNameEl = document.getElementById('commitment-name');
+
+    // Mengambil CSRF Token Django agar request POST diterima
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Menghitung persentase bar evolusi
+    function updateProgress(foodXp, nextTarget) {
+        if (!nextTarget) {
+            progressFill.style.width = '100%';
+            return;
+        }
+        let prevTarget = nextTarget === 100 ? 0 : (nextTarget === 300 ? 100 : 300);
+        let percentage = ((foodXp - prevTarget) / (nextTarget - prevTarget)) * 100;
+        progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
+    }
+
+    // Set progress awal saat halaman pertama dimuat
+    updateProgress({{ profile.pet_food_xp }}, {{ profile.next_evolution_target|default:"null" }});
+
+    let isRequestPending = false;
+
+    async function handleFeed() {
+        // Jika sedang memproses atau XP sudah 0, hentikan
+        if (isRequestPending || feedBtn.disabled) return;
+        isRequestPending = true;
+
+        // Jalankan animasi pantul pada pet
+        petVisual.classList.add('pet-eat-anim');
+        setTimeout(() => petVisual.classList.remove('pet-eat-anim'), 150);
+
+        try {
+            const response = await fetch("{% url 'feed_pet_api' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                    "Content-Type": "application/json"
+                }
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                // Perbarui angka di layar
+                xpBalanceEl.textContent = data.xp_balance;
+                petFoodXpEl.textContent = data.pet_food_xp;
+                petStageEl.textContent = data.pet_stage;
+
+                // Ganti tampilan pet sesuai tahap evolusi
+                if (data.pet_stage === 1) petVisual.textContent = "🥚";
+                else if (data.pet_stage === 2) petVisual.textContent = "🐣";
+                else petVisual.textContent = "🐉";
+
+                // Perbarui teks target & progress bar
+                nextTargetTextEl.textContent = data.next_target
+                    ? `/ ${data.next_target} XP`
+                    : "(Evolusi Maksimal!)";
+                updateProgress(data.pet_food_xp, data.next_target);
+
+                // Tampilkan Commitment Badge jika sudah terbuka
+                if (data.badge_name) {
+                    commitmentBox.style.display = "block";
+                    commitmentNameEl.textContent = data.badge_name;
+                }
+
+                // Notifikasi saat naik evolusi
+                if (data.evolved) {
+                    alert(`Selamat! Growbie kamu berevolusi ke Stage ${data.pet_stage}!`);
+                }
+
+                // Matikan tombol jika XP habis
+                if (data.xp_balance <= 0) {
+                    feedBtn.disabled = true;
+                }
+            }
+        } catch (error) {
+            console.error("Terjadi kesalahan saat memberi makan:", error);
+        } finally {
+            isRequestPending = false;
+        }
+    }
+
+    // 1. Trigger saat tombol Feed diklik
+    feedBtn.addEventListener('click', handleFeed);
+
+    // 2. Trigger saat gambar pet di-tap/klik
+    petArea.addEventListener('click', handleFeed);
+
+    // 3. Trigger saat tombol Spasi ditekan
+    document.addEventListener('keydown', (event) => {
+        if (event.code === 'Space') {
+            event.preventDefault(); // Mencegah halaman bergulir ke bawah
+            handleFeed();
+        }
+    });
+</script>
+
+</body>
+</html>
