@@ -80,6 +80,7 @@
             margin-bottom: 34px;
             cursor: pointer;
             user-select: none;
+            overflow: hidden;
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
@@ -92,9 +93,19 @@
         }
 
         .pet-visual {
-            font-size: 6rem;
-            line-height: 1;
-            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pet-visual img {
+            width: 175px;
+            height: 175px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.1));
+            pointer-events: none;
         }
 
         /* Progress Bar & Label XP */
@@ -181,7 +192,11 @@
             font-size: 0.9rem;
         }
 
-        /* Styling Floating Dock Navigasi Bawah agar persis seperti gambar referensi */
+        .commitment-hidden {
+            display: none;
+        }
+
+        /* Styling Floating Dock Navigasi Bawah */
         .dock, nav.dock, .bottom-dock, [class*="dock"] {
             position: fixed;
             bottom: 22px;
@@ -195,7 +210,6 @@
             max-width: 95vw;
         }
 
-        /* Jika _dock.html tidak memakai base.css, beri gaya pil putih & tombol + ungu */
         .dock a, nav a {
             text-decoration: none;
             color: #3f3f46;
@@ -210,7 +224,6 @@
             transition: all 0.2s ease;
         }
     </style>
-    <!-- Memuat stylesheet utama proyek jika ada agar _dock.html tampil sempurna -->
     <link rel="stylesheet" href="{% static 'quest/style.css' %}" onerror="this.remove()">
 </head>
 <body>
@@ -236,7 +249,16 @@
         <polygon points="1350,11 1410,4 1384,50" fill="#dcfce7" />
     </svg>
 
-    <div class="pet-stage-wrapper">
+    <div id="pet-app"
+         class="pet-stage-wrapper"
+         data-food-xp="{{ profile.pet_food_xp|default:0 }}"
+         data-next-target="{{ profile.next_evolution_target|default:'' }}"
+         data-feed-url="{% url 'feed_pet' %}"
+         data-pet-name="{{ profile.pet_name|default:'Growbie' }}"
+         data-img-1="{% static 'quest/img/pet_1.png' %}"
+         data-img-2="{% static 'quest/img/pet_2.png' %}"
+         data-img-3="{% static 'quest/img/pet_3.png' %}">
+
         <!-- Nama Pet -->
         <h1 class="pet-title">{{ profile.pet_name|default:"my_pet" }}</h1>
 
@@ -250,9 +272,13 @@
         <!-- Lingkaran Pet yang bisa di-tap -->
         <div id="pet-area" class="pet-orb-container" title="Tap untuk memberi makan {{ profile.pet_name|default:'my_pet' }}!">
             <div id="pet-visual" class="pet-visual">
-                {% if profile.pet_stage == 2 %}🐣
-                {% elif profile.pet_stage >= 3 %}🐉
-                {% else %}{% endif %}
+                {% if profile.pet_stage == 2 %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_2.png' %}" alt="Adolescent Pet">
+                {% elif profile.pet_stage >= 3 %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_3.png' %}" alt="Adult Pet">
+                {% else %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_1.png' %}" alt="Offspring Pet">
+                {% endif %}
             </div>
         </div>
 
@@ -278,7 +304,6 @@
 
         <!-- Tombol Feed Ungu -->
         <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
-            <!-- Ikon Ikan Putih -->
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
                 <path d="M18 12v.5"/>
@@ -291,7 +316,7 @@
         </button>
 
         <!-- Commitment Badge -->
-        <div id="commitment-box" class="commitment-box" {% if not profile.commitment_badge_roman %}style="display: none;"{% endif %}>
+        <div id="commitment-box" class="commitment-box {% if not profile.commitment_badge_roman %}commitment-hidden{% endif %}">
             🏅 <span id="commitment-name">{{ profile.commitment_badge_roman }}</span>
         </div>
     </div>
@@ -299,15 +324,22 @@
     {% include "quest/_dock.html" with active="pet" %}
 
     <script>
+        const petApp = document.getElementById('pet-app');
         const feedBtn = document.getElementById('feed-btn');
         const petArea = document.getElementById('pet-area');
-        const petVisual = document.getElementById('pet-visual');
+        const petImg = document.getElementById('pet-img');
         const xpBalanceEl = document.getElementById('xp-balance');
         const stagePillEl = document.getElementById('stage-pill');
         const xpProgressTextEl = document.getElementById('xp-progress-text');
         const progressFill = document.getElementById('progress-fill');
         const commitmentBox = document.getElementById('commitment-box');
         const commitmentNameEl = document.getElementById('commitment-name');
+
+        const petImages = {
+            1: petApp.dataset.img1,
+            2: petApp.dataset.img2,
+            3: petApp.dataset.img3
+        };
 
         function getCookie(name) {
             let cookieValue = null;
@@ -334,7 +366,9 @@
             progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
         }
 
-        updateProgress({{ profile.pet_food_xp }}, {{ profile.next_evolution_target|default:"null" }});
+        const initialFoodXp = Number(petApp.dataset.foodXp) || 0;
+        const initialNextTarget = petApp.dataset.nextTarget ? Number(petApp.dataset.nextTarget) : null;
+        updateProgress(initialFoodXp, initialNextTarget);
 
         let isRequestPending = false;
 
@@ -346,7 +380,7 @@
             setTimeout(() => petArea.classList.remove('pet-eat-anim'), 160);
 
             try {
-                const response = await fetch("{% url 'feed_pet' %}", {
+                const response = await fetch(petApp.dataset.feedUrl, {
                     method: "POST",
                     headers: {
                         "X-CSRFToken": getCookie("csrftoken"),
@@ -360,13 +394,16 @@
 
                     if (data.pet_stage === 1) {
                         stagePillEl.textContent = "Offspring";
-                        petVisual.textContent = "";
+                        petImg.src = petImages[1];
+                        petImg.alt = "Offspring Pet";
                     } else if (data.pet_stage === 2) {
                         stagePillEl.textContent = "Adolescent";
-                        petVisual.textContent = "🐣";
+                        petImg.src = petImages[2];
+                        petImg.alt = "Adolescent Pet";
                     } else {
                         stagePillEl.textContent = "Adult";
-                        petVisual.textContent = "🐉";
+                        petImg.src = petImages[3];
+                        petImg.alt = "Adult Pet";
                     }
 
                     if (data.next_target) {
@@ -379,12 +416,12 @@
                     updateProgress(data.pet_food_xp, data.next_target);
 
                     if (data.badge_name) {
-                        commitmentBox.style.display = "block";
+                        commitmentBox.classList.remove('commitment-hidden');
                         commitmentNameEl.textContent = data.badge_name;
                     }
 
                     if (data.evolved) {
-                        alert(`Selamat! {{ profile.pet_name|default:"Growbie" }} berevolusi ke tahap ${stagePillEl.textContent}!`);
+                        alert(`Selamat! ${petApp.dataset.petName} berevolusi ke tahap ${stagePillEl.textContent}!`);
                     }
 
                     if (data.xp_balance <= 0) {
