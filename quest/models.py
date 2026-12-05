@@ -3,12 +3,15 @@ from django.utils import timezone
 
 
 class Profile(models.Model):
-    """Satu profil untuk satu pemain (belum ada login)."""
+    
     display_name = models.CharField(max_length=40, blank=True)
     avatar = models.ImageField(upload_to="avatars/", blank=True)
     pet_name = models.CharField(max_length=30, blank=True)
     onboarded = models.BooleanField(default=False)
     streak = models.PositiveIntegerField(default=0)
+    xp_balance = models.PositiveIntegerField(default=50)
+    pet_food_xp = models.PositiveIntegerField(default=0)
+    last_active = models.DateField(null=True, blank=True)
 
     def __str__(self):
         return self.display_name or "Profile"
@@ -17,16 +20,48 @@ class Profile(models.Model):
     def initial(self):
         return (self.display_name[:1] or "?").upper()
 
-    last_active = models.DateField(null=True, blank=True)
-
     @property
     def streak_now(self):
         """Streak shown on Home: 0 if yesterday was missed."""
-        from django.utils import timezone
         if not self.last_active:
             return 0
         gap = (timezone.localdate() - self.last_active).days
         return self.streak if gap <= 1 else 0
+
+    @property
+    def pet_stage(self):
+        if self.pet_food_xp >= 300:
+            return 3
+        elif self.pet_food_xp >= 100:
+            return 2
+        return 1
+
+    @property
+    def next_evolution_target(self):
+        if self.pet_stage == 1:
+            return 100
+        elif self.pet_stage == 2:
+            return 300
+        return None
+
+    @property
+    def commitment_badge_level(self):
+        if self.pet_food_xp >= 500:
+            return 3
+        elif self.pet_food_xp >= 250:
+            return 2
+        elif self.pet_food_xp >= 100:
+            return 1
+        return 0
+
+    @property
+    def commitment_badge_roman(self):
+        badges = {
+            1: "Commitment I",
+            2: "Commitment II",
+            3: "Commitment III",
+        }
+        return badges.get(self.commitment_badge_level, "")
 
 
 class Deadline(models.Model):

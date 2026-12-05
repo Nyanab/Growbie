@@ -4,295 +4,409 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Growbie - Virtual Pet</title>
+    <title>{{ profile.pet_name|default:"my_pet" }} - Growbie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 90vh;
+        * {
+            box-sizing: border-box;
         }
-        .pet-container {
-            background: #ffffff;
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #fffef6 0%, #fff6f2 55%, #fce4ec 100%);
+            font-family: 'Fredoka', 'Nunito', 'Segoe UI', sans-serif;
+            color: #18181b;
+            overflow-x: hidden;
+        }
+
+        /* Hiasan Bendera Segitiga (Bunting) di Bagian Atas */
+        .bunting-header {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 420px;
-            padding: 28px;
-            border-radius: 20px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            height: 85px;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Kontainer Utama Halaman Pet */
+        .pet-stage-wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 46px 24px 135px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             text-align: center;
         }
-        .stage-badge {
+
+        /* Nama Pet */
+        .pet-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #18181b;
+            margin: 0 0 10px;
+            letter-spacing: -0.01em;
+        }
+
+        /* Lencana Stage Pink (Offspring / Adolescent / Adult) */
+        .stage-pill {
             display: inline-block;
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 6px 14px;
-            border-radius: 20px;
+            background-color: #ff79c6;
+            color: #ffffff;
+            font-size: 0.92rem;
             font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 10px;
+            padding: 6px 24px;
+            border-radius: 999px;
+            box-shadow: 0 4px 14px rgba(255, 121, 198, 0.25);
+            margin-bottom: 32px;
         }
-        .xp-wallet {
-            font-size: 16px;
-            color: #555;
-            margin: 8px 0 20px;
-        }
-        /* Area Karakter Pet */
-        .pet-stage-area {
-            background: #fafafa;
-            border: 2px dashed #e0e0e0;
-            border-radius: 16px;
-            padding: 30px 10px;
-            margin-bottom: 20px;
+
+        /* Lingkaran Avatar Pet dengan Efek Glow Peach */
+        .pet-orb-container {
+            position: relative;
+            width: 245px;
+            height: 245px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, #ffe6d9 50%, #f9c4b0 100%);
+            border: 3px solid #f4b6a0;
+            box-shadow: 0 10px 30px rgba(244, 182, 160, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 34px;
             cursor: pointer;
             user-select: none;
-            position: relative;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .pet-visual {
-            font-size: 96px;
-            display: inline-block;
-            transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+        .pet-orb-container:hover {
+            transform: scale(1.03);
         }
-        /* Animasi saat pet makan */
+
         .pet-eat-anim {
-            transform: scale(1.22) rotate(-6deg);
+            transform: scale(1.12) rotate(-4deg) !important;
         }
-        /* Progress Bar Evolusi */
-        .progress-wrapper {
-            background: #e0e0e0;
-            border-radius: 12px;
-            height: 18px;
+
+        .pet-visual {
+            font-size: 6rem;
+            line-height: 1;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+        }
+
+        /* Progress Bar & Label XP */
+        .xp-section {
             width: 100%;
-            overflow: hidden;
-            margin: 10px 0 6px;
+            max-width: 580px;
+            margin-bottom: 22px;
         }
-        .progress-fill {
-            background: linear-gradient(90deg, #66bb6a, #43a047);
+
+        .xp-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #27272a;
+            margin-bottom: 10px;
+            padding: 0 4px;
+        }
+
+        .xp-track {
+            width: 100%;
+            height: 16px;
+            background-color: #ffffff;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .xp-fill {
             height: 100%;
             width: 0%;
-            transition: width 0.25s ease;
+            background: linear-gradient(90deg, #ff79c6 0%, #f472b6 100%);
+            border-radius: 999px;
+            transition: width 0.3s ease;
         }
-        .progress-label {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 20px;
-        }
-        /* Tombol Feed */
+
+        /* Tombol Feed Ungu */
         .feed-button {
-            background: #ff9800;
-            color: #fff;
-            border: none;
-            padding: 15px 24px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 14px;
             width: 100%;
+            max-width: 580px;
+            height: 54px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #6e5bf2 0%, #5c47e6 100%);
+            color: #ffffff;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
             cursor: pointer;
-            box-shadow: 0 4px 0 #e65100;
-            transition: all 0.1s;
+            box-shadow: 0 8px 20px rgba(102, 82, 238, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
         }
-        .feed-button:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #e65100;
+
+        .feed-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(102, 82, 238, 0.4);
         }
+
+        .feed-button:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
         .feed-button:disabled {
-            background: #bdbdbd;
+            background: #cbd5e1;
             box-shadow: none;
             cursor: not-allowed;
-            transform: none;
         }
-        .hint-text {
-            font-size: 12px;
-            color: #888;
-            margin-top: 10px;
-        }
+
         /* Commitment Badge */
         .commitment-box {
-            margin-top: 20px;
-            padding: 12px;
-            background: #fff8e1;
-            border: 1px solid #ffca28;
-            border-radius: 12px;
-            color: #f57f17;
-            font-weight: bold;
-            font-size: 15px;
+            margin-top: 18px;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid #ff79c6;
+            border-radius: 999px;
+            color: #db2777;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Styling Floating Dock Navigasi Bawah agar persis seperti gambar referensi */
+        .dock, nav.dock, .bottom-dock, [class*="dock"] {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 100;
+            width: max-content;
+            max-width: 95vw;
+        }
+
+        /* Jika _dock.html tidak memakai base.css, beri gaya pil putih & tombol + ungu */
+        .dock a, nav a {
+            text-decoration: none;
+            color: #3f3f46;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            transition: all 0.2s ease;
         }
     </style>
+    <!-- Memuat stylesheet utama proyek jika ada agar _dock.html tampil sempurna -->
+    <link rel="stylesheet" href="{% static 'quest/style.css' %}" onerror="this.remove()">
 </head>
 <body>
 
-<div class="pet-container">
-    <!-- Info Stage Evolusi -->
-    <div class="stage-badge">
-        Evolution Stage <span id="pet-stage">{{ profile.pet_stage }}</span>
-    </div>
+    <!-- Hiasan Bendera Segitiga Pastel Atas -->
+    <svg class="bunting-header" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M -20,0 Q 360,48 720,10 Q 1080,48 1460,0" fill="none" stroke="#f3e5ab" stroke-width="3" />
+        <polygon points="30,6 90,14 55,58" fill="#ffe4e6" />
+        <polygon points="110,16 170,22 135,68" fill="#dcfce7" />
+        <polygon points="195,24 255,28 222,74" fill="#fef3c7" />
+        <polygon points="280,29 340,31 308,77" fill="#e0f2fe" />
+        <polygon points="365,31 425,30 395,76" fill="#dcfce7" />
+        <polygon points="450,29 510,25 482,71" fill="#ffe4e6" />
+        <polygon points="535,23 595,18 568,64" fill="#fef3c7" />
+        <polygon points="620,16 680,12 652,58" fill="#e0f2fe" />
+        <polygon points="755,12 815,17 785,62" fill="#e0f2fe" />
+        <polygon points="840,19 900,24 870,70" fill="#dcfce7" />
+        <polygon points="925,26 985,29 955,75" fill="#ffe4e6" />
+        <polygon points="1010,30 1070,31 1040,77" fill="#fef3c7" />
+        <polygon points="1095,30 1155,28 1125,74" fill="#e0f2fe" />
+        <polygon points="1180,26 1240,21 1212,67" fill="#ffe4e6" />
+        <polygon points="1265,19 1325,13 1298,59" fill="#fef3c7" />
+        <polygon points="1350,11 1410,4 1384,50" fill="#dcfce7" />
+    </svg>
 
-    <h2>My Growbie</h2>
+    <div class="pet-stage-wrapper">
+        <!-- Nama Pet -->
+        <h1 class="pet-title">{{ profile.pet_name|default:"my_pet" }}</h1>
 
-    <!-- Saldo XP yang dimiliki user -->
-    <div class="xp-wallet">
-        Saldo XP Kamu: <strong><span id="xp-balance">{{ profile.xp_balance }}</span> XP</strong>
-    </div>
+        <!-- Lencana Stage Pink -->
+        <div class="stage-pill" id="stage-pill">
+            {% if profile.pet_stage == 1 %}Offspring
+            {% elif profile.pet_stage == 2 %}Adolescent
+            {% else %}Adult{% endif %}
+        </div>
 
-    <!-- Area Pet yang bisa di-tap -->
-    <div id="pet-area" class="pet-stage-area" title="Tap untuk memberi makan!">
-        <div id="pet-visual" class="pet-visual">
-            {% if profile.pet_stage == 1 %}🥚
-            {% elif profile.pet_stage == 2 %}🐣
-            {% else %}🐉{% endif %}
+        <!-- Lingkaran Pet yang bisa di-tap -->
+        <div id="pet-area" class="pet-orb-container" title="Tap untuk memberi makan {{ profile.pet_name|default:'my_pet' }}!">
+            <div id="pet-visual" class="pet-visual">
+                {% if profile.pet_stage == 2 %}🐣
+                {% elif profile.pet_stage >= 3 %}🐉
+                {% else %}{% endif %}
+            </div>
+        </div>
+
+        <!-- Progress Bar & Info XP -->
+        <div class="xp-section">
+            <div class="xp-labels">
+                <span id="xp-progress-text">
+                    {% if profile.pet_stage == 1 %}
+                        {{ profile.pet_food_xp }}/100 XP to Adolescent
+                    {% elif profile.pet_stage == 2 %}
+                        {{ profile.pet_food_xp }}/300 XP to Adult
+                    {% else %}
+                        {{ profile.pet_food_xp }} XP (Max Evolution)
+                    {% endif %}
+                </span>
+                <span><span id="xp-balance">{{ profile.xp_balance }}</span> XP available</span>
+            </div>
+
+            <div class="xp-track">
+                <div id="progress-fill" class="xp-fill"></div>
+            </div>
+        </div>
+
+        <!-- Tombol Feed Ungu -->
+        <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
+            <!-- Ikon Ikan Putih -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+                <path d="M18 12v.5"/>
+                <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+                <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+                <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/>
+                <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>
+            </svg>
+            <span>Feed {{ profile.pet_name|default:"my_pet" }} (-5 XP)</span>
+        </button>
+
+        <!-- Commitment Badge -->
+        <div id="commitment-box" class="commitment-box" {% if not profile.commitment_badge_roman %}style="display: none;"{% endif %}>
+            🏅 <span id="commitment-name">{{ profile.commitment_badge_roman }}</span>
         </div>
     </div>
 
-    <!-- Progress Bar menuju evolusi selanjutnya -->
-    <div class="progress-wrapper">
-        <div id="progress-fill" class="progress-fill"></div>
-    </div>
-    <div class="progress-label">
-        XP Makanan: <strong id="pet-food-xp">{{ profile.pet_food_xp }}</strong>
-        <span id="next-target-text">
-            {% if profile.next_evolution_target %}
-                / {{ profile.next_evolution_target }} XP
-            {% else %}
-                (Evolusi Maksimal!)
-            {% endif %}
-        </span>
-    </div>
+    {% include "quest/_dock.html" with active="pet" %}
 
-    <!-- Tombol Feed -->
-    <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
-        🍖 Feed Growbie (-5 XP)
-    </button>
-    <div class="hint-text">
-        Tekan tombol <b>Spasi</b> di keyboard atau <b>Tap</b> pet berulang kali!
-    </div>
+    <script>
+        const feedBtn = document.getElementById('feed-btn');
+        const petArea = document.getElementById('pet-area');
+        const petVisual = document.getElementById('pet-visual');
+        const xpBalanceEl = document.getElementById('xp-balance');
+        const stagePillEl = document.getElementById('stage-pill');
+        const xpProgressTextEl = document.getElementById('xp-progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const commitmentBox = document.getElementById('commitment-box');
+        const commitmentNameEl = document.getElementById('commitment-name');
 
-    <!-- Commitment Badge (Muncul setelah evolusi terakhir) -->
-    <div id="commitment-box" class="commitment-box" {% if not profile.commitment_badge_roman %}style="display: none;"{% endif %}>
-        🏅 <span id="commitment-name">{{ profile.commitment_badge_roman }}</span>
-    </div>
-</div>
-
-<script>
-    const feedBtn = document.getElementById('feed-btn');
-    const petArea = document.getElementById('pet-area');
-    const petVisual = document.getElementById('pet-visual');
-    const xpBalanceEl = document.getElementById('xp-balance');
-    const petFoodXpEl = document.getElementById('pet-food-xp');
-    const petStageEl = document.getElementById('pet-stage');
-    const nextTargetTextEl = document.getElementById('next-target-text');
-    const progressFill = document.getElementById('progress-fill');
-    const commitmentBox = document.getElementById('commitment-box');
-    const commitmentNameEl = document.getElementById('commitment-name');
-
-    // Mengambil CSRF Token Django agar request POST diterima
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
                 }
             }
+            return cookieValue;
         }
-        return cookieValue;
-    }
 
-    // Menghitung persentase bar evolusi
-    function updateProgress(foodXp, nextTarget) {
-        if (!nextTarget) {
-            progressFill.style.width = '100%';
-            return;
-        }
-        let prevTarget = nextTarget === 100 ? 0 : (nextTarget === 300 ? 100 : 300);
-        let percentage = ((foodXp - prevTarget) / (nextTarget - prevTarget)) * 100;
-        progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
-    }
-
-    // Set progress awal saat halaman pertama dimuat
-    updateProgress({{ profile.pet_food_xp }}, {{ profile.next_evolution_target|default:"null" }});
-
-    let isRequestPending = false;
-
-    async function handleFeed() {
-        // Jika sedang memproses atau XP sudah 0, hentikan
-        if (isRequestPending || feedBtn.disabled) return;
-        isRequestPending = true;
-
-        // Jalankan animasi pantul pada pet
-        petVisual.classList.add('pet-eat-anim');
-        setTimeout(() => petVisual.classList.remove('pet-eat-anim'), 150);
-
-        try {
-            const response = await fetch("{% url 'feed_pet_api' %}", {
-                method: "POST",
-                headers: {
-                    "X-CSRFToken": getCookie("csrftoken"),
-                    "Content-Type": "application/json"
-                }
-            });
-            const data = await response.json();
-
-            if (data.success) {
-                // Perbarui angka di layar
-                xpBalanceEl.textContent = data.xp_balance;
-                petFoodXpEl.textContent = data.pet_food_xp;
-                petStageEl.textContent = data.pet_stage;
-
-                // Ganti tampilan pet sesuai tahap evolusi
-                if (data.pet_stage === 1) petVisual.textContent = "🥚";
-                else if (data.pet_stage === 2) petVisual.textContent = "🐣";
-                else petVisual.textContent = "🐉";
-
-                // Perbarui teks target & progress bar
-                nextTargetTextEl.textContent = data.next_target
-                    ? `/ ${data.next_target} XP`
-                    : "(Evolusi Maksimal!)";
-                updateProgress(data.pet_food_xp, data.next_target);
-
-                // Tampilkan Commitment Badge jika sudah terbuka
-                if (data.badge_name) {
-                    commitmentBox.style.display = "block";
-                    commitmentNameEl.textContent = data.badge_name;
-                }
-
-                // Notifikasi saat naik evolusi
-                if (data.evolved) {
-                    alert(`Selamat! Growbie kamu berevolusi ke Stage ${data.pet_stage}!`);
-                }
-
-                // Matikan tombol jika XP habis
-                if (data.xp_balance <= 0) {
-                    feedBtn.disabled = true;
-                }
+        function updateProgress(foodXp, nextTarget) {
+            if (!nextTarget) {
+                progressFill.style.width = '100%';
+                return;
             }
-        } catch (error) {
-            console.error("Terjadi kesalahan saat memberi makan:", error);
-        } finally {
-            isRequestPending = false;
+            let prevTarget = nextTarget === 100 ? 0 : (nextTarget === 300 ? 100 : 300);
+            let percentage = ((foodXp - prevTarget) / (nextTarget - prevTarget)) * 100;
+            progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
         }
-    }
 
-    // 1. Trigger saat tombol Feed diklik
-    feedBtn.addEventListener('click', handleFeed);
+        updateProgress({{ profile.pet_food_xp }}, {{ profile.next_evolution_target|default:"null" }});
 
-    // 2. Trigger saat gambar pet di-tap/klik
-    petArea.addEventListener('click', handleFeed);
+        let isRequestPending = false;
 
-    // 3. Trigger saat tombol Spasi ditekan
-    document.addEventListener('keydown', (event) => {
-        if (event.code === 'Space') {
-            event.preventDefault(); // Mencegah halaman bergulir ke bawah
-            handleFeed();
+        async function handleFeed() {
+            if (isRequestPending || feedBtn.disabled) return;
+            isRequestPending = true;
+
+            petArea.classList.add('pet-eat-anim');
+            setTimeout(() => petArea.classList.remove('pet-eat-anim'), 160);
+
+            try {
+                const response = await fetch("{% url 'feed_pet' %}", {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCookie("csrftoken"),
+                        "Content-Type": "application/json"
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    xpBalanceEl.textContent = data.xp_balance;
+
+                    if (data.pet_stage === 1) {
+                        stagePillEl.textContent = "Offspring";
+                        petVisual.textContent = "";
+                    } else if (data.pet_stage === 2) {
+                        stagePillEl.textContent = "Adolescent";
+                        petVisual.textContent = "🐣";
+                    } else {
+                        stagePillEl.textContent = "Adult";
+                        petVisual.textContent = "🐉";
+                    }
+
+                    if (data.next_target) {
+                        const nextStageName = data.pet_stage === 1 ? "Adolescent" : "Adult";
+                        xpProgressTextEl.textContent = `${data.pet_food_xp}/${data.next_target} XP to ${nextStageName}`;
+                    } else {
+                        xpProgressTextEl.textContent = `${data.pet_food_xp} XP (Max Evolution)`;
+                    }
+
+                    updateProgress(data.pet_food_xp, data.next_target);
+
+                    if (data.badge_name) {
+                        commitmentBox.style.display = "block";
+                        commitmentNameEl.textContent = data.badge_name;
+                    }
+
+                    if (data.evolved) {
+                        alert(`Selamat! {{ profile.pet_name|default:"Growbie" }} berevolusi ke tahap ${stagePillEl.textContent}!`);
+                    }
+
+                    if (data.xp_balance <= 0) {
+                        feedBtn.disabled = true;
+                    }
+                }
+            } catch (error) {
+                console.error("Terjadi kesalahan saat memberi makan:", error);
+            } finally {
+                isRequestPending = false;
+            }
         }
-    });
-</script>
 
+        feedBtn.addEventListener('click', handleFeed);
+        petArea.addEventListener('click', handleFeed);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space') {
+                event.preventDefault();
+                handleFeed();
+            }
+        });
+    </script>
 </body>
 </html>

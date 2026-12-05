@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -139,3 +140,44 @@ def deadline_list(request):
         "due_soon": due_soon,
         "finished": finished,
     })
+
+
+def pet(request):
+    profile = get_profile()
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    target = profile.next_evolution_target
+    if target:
+        prev_target = 0 if profile.pet_stage == 1 else 100
+        progress_percent = round(((profile.pet_food_xp - prev_target) / (target - prev_target)) * 100)
+        progress_percent = max(0, min(100, progress_percent))
+    else:
+        progress_percent = 100
+
+    return render(request, "quest/pet.html", {
+        "profile": profile,
+        "progress_percent": progress_percent,
+    })
+
+
+@require_POST
+def feed_pet(request):
+    profile = get_profile()
+    if not profile.onboarded:
+        return JsonResponse({"success": False, "message": "Belum onboard"}, status=403)
+
+    result = services.feed_pet_service(profile, xp_amount=5)
+    if not result["success"]:
+        return JsonResponse(result, status=400)
+
+    target = result["next_target"]
+    if target:
+        prev_target = 0 if result["pet_stage"] == 1 else 100
+        progress_percent = round(((result["pet_food_xp"] - prev_target) / (target - prev_target)) * 100)
+        progress_percent = max(0, min(100, progress_percent))
+    else:
+        progress_percent = 100
+
+    result["progress_percent"] = progress_percent
+    return JsonResponse(result)

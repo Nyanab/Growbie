@@ -12,4 +12,7 @@ urlpatterns = [
     path("deadline/<int:pk>/", views.deadline_detail, name="deadline_detail"),
     path("deadline/<int:pk>/quest/<int:quest_id>/toggle/", views.toggle_quest, name="toggle_quest"),
     path("profile/", views.profile, name="profile"),
+    path("pet/", views.pet, name="pet"),
+    path("pet/feed/", views.feed_pet, name="feed_pet"),
+
 ]
