@@ -1,4 +1,3 @@
-
 {% extends "quest/base.html" %}
 
 {% block title %}{{ deadline.title }}{% endblock %}
@@ -185,145 +184,142 @@
     }
 
 
-/* Growbie Quest Detail - Figma styling */
+    /* Growbie Quest Detail - Figma styling */
 
-.detail-page {
-    padding-bottom: 240px;
-    font-family: 'Quicksand', sans-serif;
-}
-
-.detail-header h1 {
-    color: #29242d;
-    font-weight: 800;
-}
-
-.detail-chip {
-    background: #fff0dc;
-    color: #52434d;
-    font-weight: 700;
-    border-radius: 14px;
-}
-
-/* Progress belum selesai: kuning pastel */
-.detail-progress {
-    background: #ffedbf;
-    border-radius: 20px;
-    padding: 22px 26px;
-    color: #383039;
-}
-
-.detail-track {
-    background: #ffffff;
-    height: 14px;
-}
-
-.detail-fill {
-    background: #f4aa39;
-}
-
-.detail-progress .detail-small {
-    color: #685842;
-}
-
-/* Progress 100%: hijau pastel */
-.detail-progress.is-complete {
-    background: #d8f3df;
-}
-
-.detail-progress.is-complete .detail-fill {
-    background: #79c994;
-}
-
-.detail-progress.is-complete .detail-small {
-    color: #39754d;
-}
-
-/* Semua kartu quest: hijau pastel */
-.detail-quest {
-    background: #dff4e5;
-    border: 1px solid #c7e7d0;
-    border-radius: 15px;
-    padding: 18px 20px;
-    color: #34363a;
-    font-weight: 700;
-    transition: background .2s ease;
-}
-
-.detail-quest:hover {
-    background: #ccebd6;
-}
-
-.detail-quest:focus-visible {
-    outline: 3px solid #7965e9;
-    outline-offset: 3px;
-}
-
-.detail-check {
-    background: white;
-    border: 2px solid #8cbe9d;
-    border-radius: 7px;
-}
-
-.detail-quest.is-done {
-    background: #c5ebd0;
-}
-
-.detail-quest.is-done .detail-check {
-    background: #69b984;
-    border-color: #69b984;
-    color: white;
-}
-
-.detail-quest.is-done .detail-text {
-    color: #43634e;
-}
-
-/* Reward XP: ungu pastel */
-.detail-reward {
-    background: #e8dfff;
-    color: #53427c;
-    border-radius: 17px;
-    padding: 20px 24px;
-}
-
-.detail-reward strong {
-    color: #7456c8;
-    font-size: 20px;
-}
-
-/* Pesan selesai */
-.detail-complete {
-    background: #d8f3df;
-    border-radius: 14px;
-    color: #347b50;
-    margin-top: 20px;
-}
-
-/* Tombol belum aktif karena XP belum terintegrasi */
-.detail-finish-button {
-    background: #8d73dd;
-    color: white;
-    border: none;
-    border-radius: 14px;
-    font-weight: 800;
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
     .detail-page {
         padding-bottom: 240px;
+        font-family: 'Quicksand', sans-serif;
     }
-}
 
+    .detail-header h1 {
+        color: #29242d;
+        font-weight: 800;
+    }
+
+    .detail-chip {
+        background: #fff0dc;
+        color: #52434d;
+        font-weight: 700;
+        border-radius: 14px;
+    }
+
+    /* Progress belum selesai: kuning pastel */
+    .detail-progress {
+        background: #ffedbf;
+        border-radius: 20px;
+        padding: 22px 26px;
+        color: #383039;
+    }
+
+    .detail-track {
+        background: #ffffff;
+        height: 14px;
+    }
+
+    .detail-fill {
+        background: #f4aa39;
+    }
+
+    .detail-progress .detail-small {
+        color: #685842;
+    }
+
+    /* Progress 100%: hijau pastel */
+    .detail-progress.is-complete {
+        background: #d8f3df;
+    }
+
+    .detail-progress.is-complete .detail-fill {
+        background: #79c994;
+    }
+
+    .detail-progress.is-complete .detail-small {
+        color: #39754d;
+    }
+
+    /* Semua kartu quest: hijau pastel */
+    .detail-quest {
+        background: #dff4e5;
+        border: 1px solid #c7e7d0;
+        border-radius: 15px;
+        padding: 18px 20px;
+        color: #34363a;
+        font-weight: 700;
+        transition: background .2s ease;
+    }
+
+    .detail-quest:hover {
+        background: #ccebd6;
+    }
+
+    .detail-quest:focus-visible {
+        outline: 3px solid #7965e9;
+        outline-offset: 3px;
+    }
+
+    .detail-check {
+        background: white;
+        border: 2px solid #8cbe9d;
+        border-radius: 7px;
+    }
+
+    .detail-quest.is-done {
+        background: #c5ebd0;
+    }
+
+    .detail-quest.is-done .detail-check {
+        background: #69b984;
+        border-color: #69b984;
+        color: white;
+    }
+
+    .detail-quest.is-done .detail-text {
+        color: #43634e;
+    }
+
+    /* Reward XP: ungu pastel */
+    .detail-reward {
+        background: #e8dfff;
+        color: #53427c;
+        border-radius: 17px;
+        padding: 20px 24px;
+    }
+
+    .detail-reward strong {
+        color: #7456c8;
+        font-size: 20px;
+    }
+
+    /* Pesan selesai */
+    .detail-complete {
+        background: #d8f3df;
+        border-radius: 14px;
+        color: #347b50;
+        margin-top: 20px;
+    }
+
+    /* Tombol belum aktif karena XP belum terintegrasi */
+    .detail-finish-button {
+        background: #8d73dd;
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-weight: 800;
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+        .detail-page {
+            padding-bottom: 240px;
+        }
+    }
 </style>
 
 <main class="detail-page">
 
     <header class="detail-header">
-        <a class="detail-back"
-           href="{% url 'home' %}"
-           aria-label="Back to Home">‹</a>
+        <a class="detail-back" href="{% url 'home' %}" aria-label="Back to Home">‹</a>
 
         <h1>{{ deadline.title }}</h1>
     </header>
@@ -345,15 +341,10 @@
             <strong>{{ deadline.percent }}%</strong>
         </div>
 
-        <div class="detail-track"
-             role="progressbar"
-             aria-label="Progress tugas"
-             aria-valuenow="{{ deadline.percent }}"
-             aria-valuemin="0"
-             aria-valuemax="100">
+        <div class="detail-track" role="progressbar" aria-label="Progress tugas" aria-valuenow="{{ deadline.percent }}"
+            aria-valuemin="0" aria-valuemax="100">
 
-            <div class="detail-fill"
-                 style="width: {{ deadline.percent }}%;">
+            <div class="detail-fill" style="width: {{ deadline.percent }}%;">
             </div>
 
         </div>
@@ -373,30 +364,27 @@
 
         {% for quest in deadline.quests.all %}
 
-            <form class="detail-quest-form"
-                  method="post"
-                  action="{% url 'toggle_quest' deadline.pk quest.pk %}">
+        <form class="detail-quest-form" method="post" action="{% url 'toggle_quest' deadline.pk quest.pk %}">
 
-                {% csrf_token %}
+            {% csrf_token %}
 
-                <button type="submit"
-                        class="detail-quest {% if quest.done %}is-done{% endif %}"
-                        aria-label="Ubah status quest: {{ quest.text }}">
+            <button type="submit" class="detail-quest {% if quest.done %}is-done{% endif %}"
+                aria-label="Ubah status quest: {{ quest.text }}">
 
-                    <span class="detail-check" aria-hidden="true">
-                        {% if quest.done %}✓{% endif %}
-                    </span>
+                <span class="detail-check" aria-hidden="true">
+                    {% if quest.done %}✓{% endif %}
+                </span>
 
-                    <span class="detail-text">
-                        {{ quest.text }}
-                    </span>
+                <span class="detail-text">
+                    {{ quest.text }}
+                </span>
 
-                </button>
+            </button>
 
-            </form>
+        </form>
 
         {% empty %}
-            <p>Belum ada quest untuk deadline ini.</p>
+        <p>Belum ada quest untuk deadline ini.</p>
         {% endfor %}
 
     </section>
@@ -407,27 +395,14 @@
     </section>
 
     {% if deadline.is_complete %}
-
         <p class="detail-complete">
             Semua quest selesai! Great job!
         </p>
-
-    {% else %}
-
-        <p class="detail-small detail-helper">
-            Selesaikan semua quest untuk mendapatkan XP.
-        </p>
-
-        <button class="detail-finish-button" disabled>
-            Selesaikan Tugas
-        </button>
-
     {% endif %}
-
 </main>
 
 {% endblock %}
 
 {% block dock %}
-    {% include "quest/_dock.html" with active="deadline" %}
+{% include "quest/_dock.html" with active="deadline" %}
 {% endblock %}
