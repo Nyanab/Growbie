@@ -12,15 +12,19 @@
 </head>
 <body>
 
+    <!-- data-img1..3 ditulis TANPA tanda hubung sebelum angka, supaya terbaca JS sebagai dataset.img1 dst. -->
     <div id="pet-app"
          class="pet-stage-wrapper"
          data-food-xp="{{ profile.pet_food_xp|default:0 }}"
          data-next-target="{{ profile.next_evolution_target|default:'' }}"
          data-feed-url="{% url 'feed_pet' %}"
          data-pet-name="{{ profile.pet_name|default:'Growbie' }}"
-         data-img-1="{% static 'quest/img/pet_1.png' %}"
-         data-img-2="{% static 'quest/img/pet_2.png' %}"
-         data-img-3="{% static 'quest/img/pet_3.png' %}">
+         data-img1="{% static 'quest/img/pet_1.png' %}"
+         data-img2="{% static 'quest/img/pet_2.png' %}"
+         data-img3="{% static 'quest/img/pet_3.png' %}">
+
+        <!-- Membuat Django memasang cookie CSRF supaya tombol Feed (POST) tidak ditolak -->
+        {% csrf_token %}
 
         <!-- Nama Pet -->
         <h1 class="pet-title">{{ profile.pet_name|default:"my_pet" }}</h1>

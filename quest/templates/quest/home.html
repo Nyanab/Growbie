@@ -1,4 +1,5 @@
 {% extends "quest/base.html" %}
+{% load static %}
 {% block title %}Home · Growbie{% endblock %}
 {% block content %}
 {% with s=profile.streak_now %}
@@ -19,14 +20,28 @@
       <h1>Good day, {{ profile.display_name }}!</h1>
       <p>{% if deadlines %}{{ active_count }} deadline{{ active_count|pluralize }} {{ active_count|pluralize:"is,are" }} waiting. Let's finish one today.{% else %}{{ profile.pet_name }} misses you so much{% endif %}</p>
     </div>
-    <div class="petbox"><div class="orb pet-orb"></div><b>{{ profile.pet_name }}</b></div>
+    <div class="petbox">
+      <a class="orb pet-orb" href="{% url 'pet' %}" aria-label="Open {{ profile.pet_name }}">
+        {% if profile.pet_stage == 2 %}
+          <img src="{% static 'quest/img/pet_2.png' %}" alt="">
+        {% elif profile.pet_stage >= 3 %}
+          <img src="{% static 'quest/img/pet_3.png' %}" alt="">
+        {% else %}
+          <img src="{% static 'quest/img/pet_1.png' %}" alt="">
+        {% endif %}
+      </a>
+      <b>{{ profile.pet_name }}</b>
+    </div>
   </header>
 
   <h2>My deadline:</h2>
   {% if deadlines %}
     <div class="grid">
       {% for d in deadlines %}
-      <article class="card {{ d.status }}" onclick="window.location.href='{% url 'deadline_detail' d.pk %}'" style="cursor: pointer;">
+      <article class="card {{ d.status }}" role="link" tabindex="0"
+               onclick="window.location.href='{% url 'deadline_detail' d.pk %}'"
+               onkeydown="if (event.key === 'Enter') window.location.href='{% url 'deadline_detail' d.pk %}'"
+               style="cursor: pointer;">
         <h3>{{ d.title }}</h3>
         <span class="pill"><i></i>{{ d.time_left }}</span>
         <p class="date">{{ d.due|date:"d/m/Y" }}</p>
@@ -39,7 +54,7 @@
       </article>
       {% endfor %}
     </div>
-    {% if extra %}<a class="more" href="#">View {{ extra }} more →</a>{% endif %}
+    {% if extra %}<a class="more" href="{% url 'deadline_list' %}">View {{ extra }} more →</a>{% endif %}
   {% else %}
     <p class="empty">Nothing here yet.<br>Tap + to get started!</p>
   {% endif %}

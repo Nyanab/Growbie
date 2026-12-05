@@ -36,7 +36,14 @@ body {
 .greet h1 { margin: 0; font-size: 2rem; }
 .greet p { margin: 4px 0 0; color: #5A5272; }
 .petbox { text-align: center; flex: none; }
-.petbox .orb { width: 100px; height: 100px; margin: 0 0 6px; }
+.petbox .orb { width: 100px; height: 100px; margin: 0 0 6px;
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none; cursor: pointer;
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease; }
+.petbox .orb:hover { transform: scale(1.06); box-shadow: 0 8px 18px rgba(255,181,154,.45); }
+.petbox .orb:active { transform: scale(.95); }
+.petbox .orb:focus-visible { outline: 3px solid #6C5CE7; outline-offset: 3px; }
+.petbox .orb img { width: 80%; height: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
 .home h2 { margin: 32px 0 14px; font-size: 1.15rem; }
 .empty { text-align: center; color: #5A5272; margin: 90px 0; line-height: 1.6; font-weight: 700; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -132,7 +139,7 @@ body {
   outline: 3px solid #6C5CE7; outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .fab, .tab, .back, .toast, .card { transition: none; animation: none; }
+  .btn, .fab, .tab, .back, .toast, .card, .petbox .orb { transition: none; animation: none; }
 }
 
 /* ================= Add deadline v2 ================= */
@@ -198,7 +205,6 @@ html, body { overflow-x: hidden; }
   .greet p { font-size: .95rem; }
   .petbox { flex: 1 1 100%; display: flex; align-items: center; gap: 14px; text-align: left;
     background: rgba(255,255,255,.75); border-radius: 22px; padding: 10px 16px; }
-  .petbox .orb { width: 56px; height: 56px; margin: 0; flex: none; }
   .grid { gap: 14px; }
   .card { padding: 16px 18px; }
   .foot { gap: 14px; font-size: .8rem; }
@@ -296,7 +302,7 @@ html, body { overflow-x: hidden; }
   .dock { padding: 0 14px; }
   .fab { right: 18px; }
   .streak { left: 16px; }
-}  
+}
 
 /* ================= Pet Page ================= */
 .dock {
@@ -380,8 +386,8 @@ html, body { overflow-x: hidden; }
 }
 
 .pet-visual img {
-  width: 72%;
-  height: 72%;
+  width: 100%;
+  height: auto;
   object-fit: contain;
   filter: drop-shadow(0 6px 10px rgba(59, 51, 85, 0.12));
   pointer-events: none;
