@@ -113,9 +113,30 @@ def toggle_quest(request, pk, quest_id):
 
 def profile(request):
     p = get_profile()
+
     if not p.onboarded:
         return redirect("welcome_pet")
-    return render(request, "quest/profile.html", {"profile": p})
+
+    finished_tasks = Quest.objects.filter(done=True).count()
+    unfinished_tasks = Quest.objects.filter(done=False).count()
+
+    total_xp = p.xp_balance + p.pet_food_xp
+
+    pet_status = {
+        1: "Offspring",
+        2: "Adolescent",
+        3: "Adult",
+    }
+
+    return render(request, "quest/profile.html", {
+        "profile": p,
+        "joined_on": p.created_at.strftime("%d/%m/%Y"),
+        "finished_tasks": finished_tasks,
+        "unfinished_tasks": unfinished_tasks,
+        "total_xp": total_xp,
+        "highest_streak": p.highest_streak,
+        "pet_status": pet_status[p.pet_stage],
+    })
 
 
 def deadline_list(request):

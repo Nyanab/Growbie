@@ -13,6 +13,9 @@ class Profile(models.Model):
     pet_food_xp = models.PositiveIntegerField(default=0)
     last_active = models.DateField(null=True, blank=True)
 
+    created_at = models.DateField(auto_now_add=True)
+    highest_streak = models.PositiveIntegerField(default=0)
+
     def __str__(self):
         return self.display_name or "Profile"
 

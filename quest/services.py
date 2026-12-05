@@ -72,6 +72,9 @@ def register_activity(profile):
     else:
         profile.streak = 1
     profile.last_active = today
+    profile.highest_streak = max(
+    profile.highest_streak,
+    profile.streak)
     profile.save()
 
 

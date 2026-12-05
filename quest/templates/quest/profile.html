@@ -417,12 +417,12 @@
         <section class="profile-top">
 
             <div class="avatar">
-                {{ username|default:"M"|first|upper }}
+                {{ profile.display_name|default:"U"|first|upper }}
             </div>
 
             <div class="user-info">
                 <h2 class="username" id="username">
-                    {{ username|default:"my_name" }}
+                    {{ profile.display_name|default:"User" }}
                 </h2>
 
                 <p class="status" id="status">
@@ -450,27 +450,27 @@
 
                 <div class="stat">
                     <h2>Joined on</h2>
-                    <p>{{ joined_on|default:"12/12/2026" }}</p>
+                    <p>{{ joined_on }}</p>
                 </div>
 
                 <div class="stat">
                     <h2>Finished Deadline</h2>
-                    <p>{{ finished_deadlines|default:"67 tasks" }}</p>
+                    <p>{{ finished_tasks }} tasks</p>
                 </div>
 
                 <div class="stat">
                     <h2>XP Obtained</h2>
-                    <p>{{ xp|default:"1000 XP" }}</p>
+                    <p>{{ total_xp }} XP</p>
                 </div>
 
                 <div class="stat">
                     <h2>Unfinished Deadline</h2>
-                    <p>{{ unfinished_deadlines|default:"67 tasks" }}</p>
+                    <p>{{ unfinished_tasks }} tasks</p>
                 </div>
 
                 <div class="stat">
                     <h2>Highest Streak Count</h2>
-                    <p>{{ highest_streak|default:"67 days" }}</p>
+                    <p>{{ highest_streak }} days</p>
                 </div>
 
             </div>
@@ -483,7 +483,7 @@
                 </div>
 
                 <h2 class="pet-name">
-                    {{ pet_name|default:"my_pet" }}
+                    {{ profile.pet_name|default:"My Pet" }}
                 </h2>
 
                 <p class="pet-status">
@@ -504,25 +504,25 @@
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav">
 
-        <a href="#" class="nav-item">
-            <span class="nav-icon">⌂</span>
-            <span>Home</span>
-        </a>
+     <a href="{% url 'home' %}" class="nav-item">
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+     </a>
 
-        <a href="#" class="nav-item">
-            <span class="nav-icon">♧</span>
-            <span>Pet</span>
-        </a>
+     <a href="{% url 'pet' %}" class="nav-item">
+        <span class="nav-icon">♧</span>
+        <span>Pet</span>
+     </a>
 
-        <a href="#" class="nav-item">
-            <span class="nav-icon">▤</span>
-            <span>Deadline</span>
-        </a>
+     <a href="{% url 'deadline_list' %}" class="nav-item">
+        <span class="nav-icon">▤</span>
+        <span>Deadline</span>
+     </a>
 
-        <a href="#" class="nav-item active">
-            <span class="nav-icon">♙</span>
-            <span>Profile</span>
-        </a>
+     <a href="{% url 'profile' %}" class="nav-item active">
+        <span class="nav-icon">♙</span>
+        <span>Profile</span>
+     </a>
 
     </nav>
 
