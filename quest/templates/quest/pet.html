@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.pet_name|default:"my_pet" }} - Growbie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'quest/css/style.css' %}">
+</head>
+<body>
+
+    <div id="pet-app"
+         class="pet-stage-wrapper"
+         data-food-xp="{{ profile.pet_food_xp|default:0 }}"
+         data-next-target="{{ profile.next_evolution_target|default:'' }}"
+         data-feed-url="{% url 'feed_pet' %}"
+         data-pet-name="{{ profile.pet_name|default:'Growbie' }}"
+         data-img-1="{% static 'quest/img/pet_1.png' %}"
+         data-img-2="{% static 'quest/img/pet_2.png' %}"
+         data-img-3="{% static 'quest/img/pet_3.png' %}">
+
+        <!-- Nama Pet -->
+        <h1 class="pet-title">{{ profile.pet_name|default:"my_pet" }}</h1>
+
+        <!-- Lencana Stage Pink -->
+        <div class="stage-pill" id="stage-pill">
+            {% if profile.pet_stage == 1 %}Offspring
+            {% elif profile.pet_stage == 2 %}Adolescent
+            {% else %}Adult{% endif %}
+        </div>
+
+        <!-- Lingkaran Pet yang bisa di-tap -->
+        <div id="pet-area" class="pet-orb-container" title="Tap untuk memberi makan {{ profile.pet_name|default:'my_pet' }}!">
+            <div id="pet-visual" class="pet-visual">
+                {% if profile.pet_stage == 2 %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_2.png' %}" alt="Adolescent Pet">
+                {% elif profile.pet_stage >= 3 %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_3.png' %}" alt="Adult Pet">
+                {% else %}
+                    <img id="pet-img" src="{% static 'quest/img/pet_1.png' %}" alt="Offspring Pet">
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Progress Bar & Info XP -->
+        <div class="xp-section">
+            <div class="xp-labels">
+                <span id="xp-progress-text">
+                    {% if profile.pet_stage == 1 %}
+                        {{ profile.pet_food_xp }}/100 XP to Adolescent
+                    {% elif profile.pet_stage == 2 %}
+                        {{ profile.pet_food_xp }}/300 XP to Adult
+                    {% else %}
+                        {{ profile.pet_food_xp }} XP (Max Evolution)
+                    {% endif %}
+                </span>
+                <span><span id="xp-balance">{{ profile.xp_balance }}</span> XP available</span>
+            </div>
+
+            <div class="xp-track">
+                <div id="progress-fill" class="xp-fill"></div>
+            </div>
+        </div>
+
+        <!-- Tombol Feed Ungu -->
+        <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+                <path d="M18 12v.5"/>
+                <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+                <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+                <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/>
+                <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>
+            </svg>
+            <span>Feed {{ profile.pet_name|default:"my_pet" }} (-5 XP)</span>
+        </button>
+
+        <!-- Commitment Badge -->
+        <div id="commitment-box" class="commitment-box {% if not profile.commitment_badge_roman %}commitment-hidden{% endif %}">
+            🏅 <span id="commitment-name">{{ profile.commitment_badge_roman }}</span>
+        </div>
+    </div>
+
+    {% include "quest/_dock.html" with active="pet" %}
+
+    <script>
+        const petApp = document.getElementById('pet-app');
+        const feedBtn = document.getElementById('feed-btn');
+        const petArea = document.getElementById('pet-area');
+        const petImg = document.getElementById('pet-img');
+        const xpBalanceEl = document.getElementById('xp-balance');
+        const stagePillEl = document.getElementById('stage-pill');
+        const xpProgressTextEl = document.getElementById('xp-progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const commitmentBox = document.getElementById('commitment-box');
+        const commitmentNameEl = document.getElementById('commitment-name');
+
+        const petImages = {
+            1: petApp.dataset.img1,
+            2: petApp.dataset.img2,
+            3: petApp.dataset.img3
+        };
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function updateProgress(foodXp, nextTarget) {
+            if (!nextTarget) {
+                progressFill.style.width = '100%';
+                return;
+            }
+            let prevTarget = nextTarget === 100 ? 0 : (nextTarget === 300 ? 100 : 300);
+            let percentage = ((foodXp - prevTarget) / (nextTarget - prevTarget)) * 100;
+            progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
+        }
+
+        const initialFoodXp = Number(petApp.dataset.foodXp) || 0;
+        const initialNextTarget = petApp.dataset.nextTarget ? Number(petApp.dataset.nextTarget) : null;
+        updateProgress(initialFoodXp, initialNextTarget);
+
+        let isRequestPending = false;
+
+        async function handleFeed() {
+            if (isRequestPending || feedBtn.disabled) return;
+            isRequestPending = true;
+
+            petArea.classList.add('pet-eat-anim');
+            setTimeout(() => petArea.classList.remove('pet-eat-anim'), 160);
+
+            try {
+                const response = await fetch(petApp.dataset.feedUrl, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRFToken": getCookie("csrftoken"),
+                        "Content-Type": "application/json"
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    xpBalanceEl.textContent = data.xp_balance;
+
+                    if (data.pet_stage === 1) {
+                        stagePillEl.textContent = "Offspring";
+                        petImg.src = petImages[1];
+                        petImg.alt = "Offspring Pet";
+                    } else if (data.pet_stage === 2) {
+                        stagePillEl.textContent = "Adolescent";
+                        petImg.src = petImages[2];
+                        petImg.alt = "Adolescent Pet";
+                    } else {
+                        stagePillEl.textContent = "Adult";
+                        petImg.src = petImages[3];
+                        petImg.alt = "Adult Pet";
+                    }
+
+                    if (data.next_target) {
+                        const nextStageName = data.pet_stage === 1 ? "Adolescent" : "Adult";
+                        xpProgressTextEl.textContent = `${data.pet_food_xp}/${data.next_target} XP to ${nextStageName}`;
+                    } else {
+                        xpProgressTextEl.textContent = `${data.pet_food_xp} XP (Max Evolution)`;
+                    }
+
+                    updateProgress(data.pet_food_xp, data.next_target);
+
+                    if (data.badge_name) {
+                        commitmentBox.classList.remove('commitment-hidden');
+                        commitmentNameEl.textContent = data.badge_name;
+                    }
+
+                    if (data.evolved) {
+                        alert(`Selamat! ${petApp.dataset.petName} berevolusi ke tahap ${stagePillEl.textContent}!`);
+                    }
+
+                    if (data.xp_balance <= 0) {
+                        feedBtn.disabled = true;
+                    }
+                }
+            } catch (error) {
+                console.error("Terjadi kesalahan saat memberi makan:", error);
+            } finally {
+                isRequestPending = false;
+            }
+        }
+
+        feedBtn.addEventListener('click', handleFeed);
+        petArea.addEventListener('click', handleFeed);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space') {
+                event.preventDefault();
+                handleFeed();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -38,16 +38,16 @@ class YouForm(forms.ModelForm):
 
 
 class DeadlineForm(forms.Form):
-    title = forms.CharField(label="What's due?", max_length=100,
+    title = forms.CharField(label="Name", max_length=100,
                             widget=forms.TextInput(attrs={"placeholder": "Kuis Kalkulus besok"}))
     date = forms.DateField(label="Date",
                            widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
-    time = forms.TimeField(label="Time",
+    time = forms.TimeField(label="Hour",
                            widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}))
-    materi = forms.CharField(label="What's it about?", max_length=1000,
+    materi = forms.CharField(label="What is the task about?", max_length=1000,
                              widget=forms.Textarea(attrs={"rows": 4,
                                                           "placeholder": "Limit, turunan, aturan rantai..."}))
-
+    
     def clean(self):
         cd = super().clean()
         if cd.get("date") and cd.get("time"):

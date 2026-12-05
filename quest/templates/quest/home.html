@@ -1,10 +1,12 @@
 {% extends "quest/base.html" %}
 {% block title %}Home · Growbie{% endblock %}
 {% block content %}
+{% with s=profile.streak_now %}
 <div class="streak">
   <svg width="16" height="18" viewBox="0 0 24 27" aria-hidden="true"><path d="M12 1c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-5 4-8 1 2 2 3 3 2-1-4-1-6 0-8z" fill="#FF9F43" stroke="#F97316" stroke-width="1.6" stroke-linejoin="round"/></svg>
-  {{ profile.streak }} day{{ profile.streak|pluralize }} streak
+  {{ s }} day{{ s|pluralize }} streak
 </div>
+{% endwith %}
 
 <main class="home">
   <header class="top">

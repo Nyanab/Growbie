@@ -1,29 +1,148 @@
 {% extends "quest/base.html" %}
-{% block title %}New deadline · Growbie{% endblock %}
+{% block title %}Add deadline · Growbie{% endblock %}
 {% block content %}
-<main class="form-page">
-  <a class="back" href="{% url 'home' %}">← Back</a>
-  <h1>New deadline</h1>
-  <p class="muted">Tell us what's due and we'll turn it into quests.</p>
-  <form method="post">
+<main class="af-page">
+  <header class="af-head">
+    <a class="af-back" href="{% url 'home' %}" aria-label="Back to home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+    </a>
+    <h1>Add deadline</h1>
+    <p>Tell us what's due and we'll turn it into quests.</p>
+  </header>
+
+  <form method="post" class="af-card deadline-form">
     {% csrf_token %}
     {% for e in form.non_field_errors %}<p class="error">{{ e }}</p>{% endfor %}
-    <div class="field">
-      {{ form.title.label_tag }}{{ form.title }}
+
+    <div class="af-field">
+      <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+      <div class="af-input">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        {{ form.title }}
+      </div>
       {% for e in form.title.errors %}<p class="error">{{ e }}</p>{% endfor %}
     </div>
-    <div class="row">
-      <div class="field">{{ form.date.label_tag }}{{ form.date }}
-        {% for e in form.date.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
-      <div class="field">{{ form.time.label_tag }}{{ form.time }}
-        {% for e in form.time.errors %}<p class="error">{{ e }}</p>{% endfor %}</div>
+
+    <div class="af-row">
+      <div class="af-field">
+        <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+        <div class="af-input">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+          {{ form.date }}
+        </div>
+        {% for e in form.date.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="af-field">
+        <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
+        <div class="af-input">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          {{ form.time }}
+        </div>
+        {% for e in form.time.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      </div>
     </div>
-    <div class="field">
-      {{ form.materi.label_tag }}{{ form.materi }}
+
+    <div class="chips" id="date-chips" aria-label="Quick date">
+      <button type="button" class="chip-btn" data-days="0">Today</button>
+      <button type="button" class="chip-btn" data-days="1">Tomorrow</button>
+      <button type="button" class="chip-btn" data-days="3">In 3 days</button>
+      <button type="button" class="chip-btn" data-days="7">Next week</button>
+    </div>
+    <div class="chips" id="time-chips" aria-label="Quick time">
+      <button type="button" class="chip-btn" data-time="09:00">Morning 09:00</button>
+      <button type="button" class="chip-btn" data-time="12:00">Noon 12:00</button>
+      <button type="button" class="chip-btn" data-time="18:00">Evening 18:00</button>
+      <button type="button" class="chip-btn" data-time="23:59">Night 23:59</button>
+    </div>
+
+    <div class="due-hint" id="due-hint" data-s="" hidden role="status"><i></i><span></span></div>
+
+    <div class="af-field">
+      <label for="{{ form.materi.id_for_label }}">{{ form.materi.label }}</label>
+      <div class="af-input area">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
+        {{ form.materi }}
+        <span class="af-count" id="materi-count">0 / 1000</span>
+      </div>
       {% for e in form.materi.errors %}<p class="error">{{ e }}</p>{% endfor %}
+      <p class="af-tip">Tip: the more detail you add, the better your quests will be.</p>
     </div>
-    <button type="submit" class="btn">Create quests</button>
+
+    <button type="submit" class="btn wide af-submit" id="submit-btn">
+      <svg class="sparkle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="label">Create task</span>
+    </button>
+    <p class="loading-note" id="loading-note" role="status" hidden>
+      Our AI is writing your quests. This can take up to a minute…
+    </p>
   </form>
 </main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var form = document.querySelector(".deadline-form");
+  var date = $("id_date"), time = $("id_time"), area = $("id_materi");
+  var count = $("materi-count"), hint = $("due-hint");
+  var btn = $("submit-btn"), note = $("loading-note");
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  function mark() {
+    document.querySelectorAll("#date-chips .chip-btn").forEach(function (b) {
+      var d = new Date(); d.setDate(d.getDate() + Number(b.dataset.days));
+      b.classList.toggle("on", date.value === ymd(d));
+    });
+    document.querySelectorAll("#time-chips .chip-btn").forEach(function (b) {
+      b.classList.toggle("on", time.value === b.dataset.time);
+    });
+  }
+
+  function update() {
+    mark();
+    if (!date.value || !time.value) { hint.hidden = true; return; }
+    var h = (new Date(date.value + "T" + time.value) - new Date()) / 3600000;
+    if (isNaN(h)) { hint.hidden = true; return; }
+    var s, text;
+    if (h <= 0) { s = "urgent"; text = "That time has already passed."; }
+    else {
+      var when = h < 1 ? Math.max(1, Math.round(h * 60)) + " min"
+               : h < 48 ? Math.round(h) + "h" : Math.round(h / 24) + " days";
+      s = h < 24 ? "urgent" : h < 72 ? "soon" : "ok";
+      text = "Due in " + when + ". This card will be " + { urgent: "red", soon: "yellow", ok: "green" }[s] + ".";
+    }
+    hint.dataset.s = s;
+    hint.querySelector("span").textContent = text;
+    hint.hidden = false;
+  }
+
+  document.querySelectorAll("#date-chips .chip-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var d = new Date(); d.setDate(d.getDate() + Number(b.dataset.days));
+      date.value = ymd(d); update();
+    });
+  });
+  document.querySelectorAll("#time-chips .chip-btn").forEach(function (b) {
+    b.addEventListener("click", function () { time.value = b.dataset.time; update(); });
+  });
+  date.addEventListener("input", update);
+  time.addEventListener("input", update);
+  area.addEventListener("input", function () { count.textContent = area.value.length + " / 1000"; });
+  count.textContent = area.value.length + " / 1000";
+  update();
+
+  function reset() {
+    btn.disabled = false; btn.classList.remove("loading");
+    btn.querySelector(".label").textContent = "Create task"; note.hidden = true;
+  }
+  form.addEventListener("submit", function () {
+    btn.disabled = true; btn.classList.add("loading");
+    btn.querySelector(".label").textContent = "Creating your quests…"; note.hidden = false;
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) reset(); });
+})();
+</script>
 {% endblock %}
-{% block dock %}{% include "quest/_dock.html" with active="" %}{% endblock %}
+{% block dock %}{% include "quest/_dock.html" with active="deadline" %}{% endblock %}

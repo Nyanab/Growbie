@@ -16,5 +16,15 @@
   {% endif %}
   {% block content %}{% endblock %}
   {% block dock %}{% endblock %}
+
+    <script>
+    document.querySelectorAll(".toast").forEach(function (t) {
+      setTimeout(function () {
+        t.classList.add("hide");
+        setTimeout(function () { t.remove(); }, 400);
+      }, 5000);
+    });
+  </script>
+  
 </body>
 </html>

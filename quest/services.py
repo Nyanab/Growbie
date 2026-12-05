@@ -1,3 +1,4 @@
+from django.utils import timezone
 import json
 import os
 import re
@@ -55,6 +56,51 @@ def make_quests(title, due, materi):
     try:
         xp, quests = _ask_ai(title, hours, materi)
         return xp, quests, True
-    except Exception:
+    except Exception as e:
+        print(f"[AI ERROR] {type(e).__name__}: {e}")
         xp, quests = fallback(materi)
         return xp, quests, False
+
+
+def register_activity(profile):
+    """Call this whenever the player completes a quest."""
+    today = timezone.localdate()
+    if profile.last_active == today:
+        return
+    if profile.last_active and (today - profile.last_active).days == 1:
+        profile.streak += 1
+    else:
+        profile.streak = 1
+    profile.last_active = today
+    profile.save()
+
+
+def feed_pet_service(profile, xp_amount=5):
+    """Mengurangi xp_balance pemain dan menambahkannya ke pet_food_xp."""
+    if profile.xp_balance <= 0:
+        return {
+            "success": False,
+            "message": "XP tidak cukup! Selesaikan quest dulu untuk mendapatkan XP."
+        }
+
+    actual_feed = min(xp_amount, profile.xp_balance)
+    old_stage = profile.pet_stage
+    old_badge = profile.commitment_badge_level
+
+    profile.xp_balance -= actual_feed
+    profile.pet_food_xp += actual_feed
+    profile.save()
+
+    new_stage = profile.pet_stage
+    new_badge = profile.commitment_badge_level
+
+    return {
+        "success": True,
+        "xp_balance": profile.xp_balance,
+        "pet_food_xp": profile.pet_food_xp,
+        "pet_stage": new_stage,
+        "evolved": new_stage > old_stage,
+        "next_target": profile.next_evolution_target,
+        "badge_unlocked": new_badge > old_badge,
+        "badge_name": profile.commitment_badge_roman,
+    }
