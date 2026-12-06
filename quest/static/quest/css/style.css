@@ -291,7 +291,7 @@ html, body { overflow-x: hidden; }
   position: relative;
   max-width: 680px;
   margin: 0 auto;
-  padding: 56px 24px 170px;
+  padding: 32px 24px 170px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -312,7 +312,7 @@ html, body { overflow-x: hidden; }
   color: #ffffff;
   font-size: 0.92rem;
   font-weight: 700;
-  padding: 6px 24px;
+  padding: 10px 24px;
   border-radius: 999px;
   box-shadow: 0 4px 14px rgba(255, 121, 198, 0.28);
   margin-bottom: 32px;

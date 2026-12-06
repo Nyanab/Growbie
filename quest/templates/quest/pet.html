@@ -159,6 +159,16 @@
                 if (data.success) {
                     xpBalanceEl.textContent = data.xp_balance;
 
+                    // Evolved: let the bar fill all the way to the end first,
+                    // then move on to the next stage
+                    if (data.evolved) {
+                        const oldTarget = data.pet_stage === 2 ? 100 : 300;
+                        const oldGoal = data.pet_stage === 2 ? "Adolescent" : "Adult";
+                        xpProgressTextEl.textContent = `${oldTarget}/${oldTarget} XP to ${oldGoal}`;
+                        progressFill.style.width = '100%';
+                        await new Promise(resolve => setTimeout(resolve, 600));
+                    }
+
                     if (data.pet_stage === 1) {
                         stagePillEl.textContent = "Offspring";
                         petImg.src = petImages[1];
@@ -180,7 +190,14 @@
                         xpProgressTextEl.textContent = `${data.pet_food_xp} XP (Max Evolution)`;
                     }
 
-                    updateProgress(data.pet_food_xp, data.next_target);
+                    if (data.evolved) {
+                        progressFill.style.transition = 'none';
+                        updateProgress(data.pet_food_xp, data.next_target);
+                        void progressFill.offsetWidth;   // apply the change before turning animation back on
+                        progressFill.style.transition = '';
+                    } else {
+                        updateProgress(data.pet_food_xp, data.next_target);
+                    }
 
                     if (data.badge_name) {
                         commitmentBox.classList.remove('commitment-hidden');
