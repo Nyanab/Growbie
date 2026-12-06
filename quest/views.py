@@ -141,25 +141,44 @@ def profile(request):
     if not p.onboarded:
         return redirect("welcome_pet")
 
+    if request.method == "POST" and request.POST.get("action") == "edit_profile":
+        form = YouForm(request.POST, request.FILES, instance=p)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Profile updated successfully.")
+            return redirect("profile")
+        messages.error(request, "Please check your profile details and try again.")
+    else:
+        form = YouForm(instance=p)
+
     finished_tasks = Quest.objects.filter(done=True).count()
     unfinished_tasks = Quest.objects.filter(done=False).count()
-
     total_xp = p.xp_balance + p.pet_food_xp
 
-    pet_status = {
-        1: "Offspring",
-        2: "Adolescent",
-        3: "Adult",
-    }
+    status_titles = [
+        (100, "Newbie"),
+        (200, "Procrastinator in Training"),
+        (300, "Deadline Dodger"),
+        (400, "Deadline Slayer"),
+        (500, "Deadline Hero"),
+        (None, "Deadline Legend"),
+    ]
+    status_title = next(title for threshold, title in status_titles
+                        if threshold is None or total_xp < threshold)
+
+    pet_status = {1: "Offspring", 2: "Adolescent", 3: "Adult"}
 
     return render(request, "quest/profile.html", {
         "profile": p,
+        "form": form,
         "joined_on": p.created_at.strftime("%d/%m/%Y"),
         "finished_tasks": finished_tasks,
         "unfinished_tasks": unfinished_tasks,
         "total_xp": total_xp,
         "highest_streak": p.highest_streak,
         "pet_status": pet_status[p.pet_stage],
+        "pet_image": f"quest/img/pet_{p.pet_stage}.png",
+        "status_title": status_title,
     })
 
 
