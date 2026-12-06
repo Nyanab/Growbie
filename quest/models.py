@@ -72,6 +72,7 @@ class Deadline(models.Model):
     due = models.DateTimeField()
     reward_xp = models.PositiveIntegerField(default=50)
     materi = models.TextField(blank=True, default="")
+    reward_claimed = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["due"]

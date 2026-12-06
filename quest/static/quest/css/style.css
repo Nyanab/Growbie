@@ -83,26 +83,6 @@ body {
 }
 
 /* ---- add deadline ---- */
-.form-page { max-width: 1160px; margin: 0 auto; padding: 28px 24px 170px; }
-.form-head { position: relative; display: flex; align-items: center; justify-content: center;
-  min-height: 64px; margin-bottom: 40px; }
-.form-head h1 { margin: 0; font-size: 2.4rem; }
-.back { position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-  width: 48px; height: 48px; border-radius: 50%; color: #4A3FC0;
-  display: flex; align-items: center; justify-content: center; }
-.back:hover { background: rgba(108,92,231,.1); }
-
-.deadline-form { max-width: 1000px; margin: 0 auto; }
-.field { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
-.field label { font-size: 1.1rem; font-weight: 700; color: #2B2540; }
-.field input, .field textarea { width: 100%; border: 2px solid #B3AEC2; border-radius: 18px;
-  background: #fff; color: #3B3355; font-size: 1rem; padding: 0 18px; }
-.field input { height: 58px; }
-.field textarea { padding: 14px 18px; min-height: 150px; resize: vertical; }
-.field input::placeholder, .field textarea::placeholder { color: #7A7491; }
-.field input:focus, .field textarea:focus { outline: none; border-color: #6C5CE7;
-  box-shadow: 0 0 0 4px rgba(108,92,231,.2); }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .btn.wide { width: 100%; height: 60px; border-radius: 30px; font-size: 1.05rem; margin-top: 6px;
   box-shadow: 0 6px 16px rgba(108,92,231,.3); }
 
@@ -115,8 +95,6 @@ body {
 .toast.success { background: #D6F4E1; } .toast.info { background: #FFEFC4; }
 @keyframes toast-in { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
 
-@media (max-width: 600px) { .row { grid-template-columns: 1fr; gap: 0; } }
-
 /* ---- loading ---- */
 .btn.wide { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .spinner { display: none; width: 20px; height: 20px; border-radius: 50%;
@@ -128,18 +106,18 @@ body {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---- animasi tombol ---- */
-.btn, .fab, .tab, .back {
+.btn, .fab, .tab {
   transition: scale .18s cubic-bezier(.34,1.56,.64,1), translate .18s ease,
               background-color .18s ease, box-shadow .18s ease;
 }
 .btn:not(:disabled):hover, .fab:hover { translate: 0 -2px; }
-.btn:not(:disabled):active, .fab:active, .tab:active, .back:active { scale: .93; translate: 0 0; }
+.btn:not(:disabled):active, .fab:active, .tab:active { scale: .93; translate: 0 0; }
 .tab:not(.on):hover { background: #F4F1FF; }
-.btn:focus-visible, .fab:focus-visible, .tab:focus-visible, .back:focus-visible {
+.btn:focus-visible, .fab:focus-visible, .tab:focus-visible {
   outline: 3px solid #6C5CE7; outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .fab, .tab, .back, .toast, .card, .petbox .orb { transition: none; animation: none; }
+  .btn, .fab, .tab, .toast, .card, .petbox .orb { transition: none; animation: none; }
 }
 
 /* ================= Add deadline v2 ================= */

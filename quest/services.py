@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 import json
 import os
@@ -107,3 +108,44 @@ def feed_pet_service(profile, xp_amount=5):
         "badge_unlocked": new_badge > old_badge,
         "badge_name": profile.commitment_badge_roman,
     }
+
+
+def claim_deadline_reward(profile, deadline):
+    """Give the deadline's XP once, when all of its quests are done.
+
+    Returns the XP given, or 0 if the deadline isn't complete or was already claimed.
+    Un-checking a quest later never takes the XP back and never lets it be claimed twice.
+    """
+    if not deadline.is_complete:
+        return 0
+    with transaction.atomic():
+        claimed = deadline.__class__.objects.filter(
+            pk=deadline.pk, reward_claimed=False
+        ).update(reward_claimed=True)
+        if not claimed:
+            return 0
+        profile.xp_balance += deadline.reward_xp
+        profile.save(update_fields=["xp_balance"])
+    return deadline.reward_xp
+
+
+def revoke_deadline_reward(profile, deadline):
+    """Take a deadline's XP back when one of its quests is un-checked.
+
+    Returns True if there was nothing to take back or the XP was taken back.
+    Returns False if the player has already spent that XP (xp_balance is too low),
+    so the quest should stay checked. The deadline can then be claimed again
+    (once) when it is completed again.
+    """
+    if not deadline.reward_claimed:
+        return True
+    with transaction.atomic():
+        if profile.xp_balance < deadline.reward_xp:
+            return False
+        revoked = deadline.__class__.objects.filter(
+            pk=deadline.pk, reward_claimed=True
+        ).update(reward_claimed=False)
+        if revoked:
+            profile.xp_balance -= deadline.reward_xp
+            profile.save(update_fields=["xp_balance"])
+    return True

@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 
 from django.contrib import messages
@@ -105,8 +104,33 @@ def toggle_quest(request, pk, quest_id):
         deadline_id=pk
     )
 
-    quest.done = not quest.done
-    quest.save(update_fields=["done"])
+    deadline = Deadline.objects.prefetch_related("quests").get(pk=pk)
+
+    if quest.done:
+        # Un-checking: if this deadline's XP was already given, take it back first
+        had_reward = deadline.reward_claimed
+        if not services.revoke_deadline_reward(profile, deadline):
+            messages.error(
+                request,
+                "You already spent this deadline's XP, so the quest can't be un-checked.",
+            )
+            return redirect("deadline_detail", pk=pk)
+        quest.done = False
+        quest.save(update_fields=["done"])
+        if had_reward:
+            messages.info(request, f"-{deadline.reward_xp} XP (quest un-checked)")
+    else:
+        quest.done = True
+        quest.save(update_fields=["done"])
+
+        # Finishing a quest counts for today's streak
+        services.register_activity(profile)
+
+        # Re-read the deadline so "are all quests done?" uses fresh data
+        deadline = Deadline.objects.prefetch_related("quests").get(pk=pk)
+        xp = services.claim_deadline_reward(profile, deadline)
+        if xp:
+            messages.success(request, f"Deadline complete! +{xp} XP")
 
     return redirect("deadline_detail", pk=pk)
 
