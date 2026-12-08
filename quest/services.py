@@ -6,14 +6,98 @@ import re
 
 MODEL = os.environ.get("AI_MODEL") or "nvidia/nemotron-3-ultra-550b-a55b:free"
 
+# Nemotron reads this as a switch: "off" = answer directly, no long reasoning
+SYSTEM_PROMPT = "detailed thinking off"
+
+PROMPT_TEMPLATE = """Kamu adalah "Quest Master", pelatih belajar yang asik, tegas, dan realistis.
+Tugasmu: mengubah satu deadline menjadi rangkaian quest kecil yang bisa langsung dikerjakan.
+
+ATURAN KUALITAS:
+1. Jumlah quest 4-7, urut dari pemahaman dasar -> latihan -> review akhir.
+2. Setiap quest harus SPESIFIK dan bisa dikerjakan: sebut topik persis dari materi
+   dan hasil yang diharapkan. Buruk: "Pelajari limit". Bagus: "Kerjakan 5 soal limit
+   bentuk 0/0 sampai bisa tanpa lihat contoh".
+3. Awali "t" dengan kata kerja (Pahami, Kerjakan, Rangkum, Tes, Ulangi...).
+4. Gunakan teknik belajar aktif: latihan soal, jelaskan ulang dengan kata sendiri,
+   flashcard, simulasi kuis. Hindari "baca ulang" saja.
+5. Total menit semua quest harus muat dalam sisa waktu (sisakan 20% sebagai buffer).
+   Kalau waktunya mepet (<6 jam), fokus ke topik paling penting dan kurangi jumlah quest.
+6. Quest terakhir selalu review/simulasi singkat sebelum deadline.
+7. "min" = 5-90 menit. "xp" = 10-30, makin sulit atau lama makin besar.
+8. "t" maksimal 12 kata, "detail" 1 kalimat berisi cara mengerjakannya.
+9. Bahasa Indonesia santai tapi jelas, boleh satu emoji di awal "t".
+10. "summary" harus bahasa gaul sehari-hari yang natural, maksimal 15 kata, sebut jumlah
+    quest. Hindari kata baku atau puitis seperti "melimpah", "sangat", "dengan demikian".
+    Contoh bagus: "Waktunya masih longgar, 6 langkah kecil aja cukup!" atau
+    "Tinggal 3 jam, fokus ke 4 hal penting aja ya!"
+
+FORMAT OUTPUT:
+Balas HANYA JSON valid, tanpa teks lain, tanpa markdown, tanpa komentar:
+{"summary":"1 kalimat penyemangat","quests":[{"t":"...","detail":"...","min":25,"xp":15}]}
+
+Deadline: {title}
+Sisa waktu: {jam} jam
+Materi: {materi}
+
+CONTOH:
+Deadline: Kuis Kalkulus
+Sisa waktu: 10 jam
+Materi: limit, turunan, aturan rantai
+Jawaban:
+{"summary":"10 jam cukup banget, kita pecah jadi 5 langkah kecil!","quests":[
+{"t":"🧠 Pahami konsep limit dan 3 teknik dasarnya","detail":"Tulis ringkasan 1 halaman: substitusi, faktorisasi, dan perkalian sekawan.","min":30,"xp":15},
+{"t":"✍️ Kerjakan 6 soal limit bentuk 0/0","detail":"Kerjakan tanpa melihat contoh, cek jawaban, tandai soal yang salah.","min":40,"xp":25},
+{"t":"⚡ Hafalkan 8 rumus turunan dasar","detail":"Buat flashcard, uji diri sampai 8/8 benar.","min":20,"xp":15},
+{"t":"🔗 Latihan 5 soal aturan rantai bertingkat","detail":"Mulai dari fungsi bersarang 2 lapis, lalu 3 lapis.","min":40,"xp":25},
+{"t":"🏁 Simulasi kuis 15 menit dari soal campuran","detail":"Pakai timer, kerjakan tanpa catatan, lalu perbaiki yang salah.","min":30,"xp":30}]}
+
+Sekarang buat untuk deadline di atas. Balas JSON saja.
+"""
+
+
+def build_prompt(title, hours, materi):
+    """Fill {title}, {jam}, {materi} in one pass (the JSON braces stay untouched)."""
+    values = {"title": title, "jam": str(hours), "materi": materi}
+    return re.sub(r"\{(title|jam|materi)\}", lambda m: values[m.group(1)], PROMPT_TEMPLATE)
+
 
 def fallback(materi):
     topics = [x.strip() for x in re.split(r"[,;\n]+", materi) if x.strip()][:5]
-    quests = [{"text": f"Study and summarize: {t}"[:200], "minutes": 25} for t in topics]
-    quests.append({"text": "Do mixed practice questions", "minutes": 40})
-    quests.append({"text": "Review notes and key formulas", "minutes": 15})
+    quests = [{"text": f"Study and summarize: {t}"[:200], "detail": "", "minutes": 25} for t in topics]
+    quests.append({"text": "Do mixed practice questions", "detail": "", "minutes": 40})
+    quests.append({"text": "Review notes and key formulas", "detail": "", "minutes": 15})
     total = sum(q["minutes"] for q in quests)
     return max(50, min(300, round(total / 2 / 10) * 10)), quests
+
+
+def _num(value, default, low, high):
+    try:
+        number = int(float(value))
+    except (TypeError, ValueError):
+        number = default
+    return max(low, min(high, number))
+
+
+def parse_ai_reply(raw):
+    """Turn the AI's JSON text into (xp, quests, summary). Raises if it is unusable."""
+    data = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+    quests = []
+    total_xp = 0
+    for q in data["quests"][:7]:
+        text = str(q.get("t", "")).strip()[:200]
+        if not text:
+            continue
+        quests.append({
+            "text": text,
+            "detail": str(q.get("detail", "")).strip()[:300],
+            "minutes": _num(q.get("min"), 25, 5, 90),
+        })
+        total_xp += _num(q.get("xp"), 15, 10, 30)
+    if not quests:
+        raise ValueError("no quests")
+    summary = str(data.get("summary", "")).strip()[:200]
+    # The deadline's reward is the sum of the quests' XP
+    return max(30, min(300, total_xp)), quests, summary
 
 
 def _ask_ai(title, hours, materi):
@@ -23,44 +107,27 @@ def _ask_ai(title, hours, materi):
     if not key:
         raise RuntimeError("API key belum diatur")
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=key, timeout=60)
-    prompt = (
-        f"You are a friendly study coach. Deadline: {title}. Time left: about {hours} hours. "
-        f"Material: {materi}\n"
-        "Rate how hard this deadline is and give an XP reward from 50 (easy) to 300 (very hard). "
-        "Then write 4-7 small, ordered, realistic quests (understand basics, practice, review). "
-        "Write the quests in the same language as the material. Short, starting with a verb. "
-        'Reply with ONLY a JSON object: {"xp": 120, "quests": [{"t": "quest text", "min": 25}]} '
-        "where min is minutes (5-90)."
-    )
     resp = client.chat.completions.create(
         model=MODEL,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_prompt(title, hours, materi)},
+        ],
         max_tokens=4000,
     )
-    raw = resp.choices[0].message.content or ""
-    data = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-    quests = [
-        {"text": str(q.get("t", "")).strip()[:200], "minutes": max(5, min(90, int(q.get("min", 25))))}
-        for q in data["quests"][:8]
-        if str(q.get("t", "")).strip()
-    ]
-    if not quests:
-        raise ValueError("no quests")
-    return max(30, min(300, int(data["xp"]))), quests
+    return parse_ai_reply(resp.choices[0].message.content or "")
 
 
 def make_quests(title, due, materi):
-    """Return (xp, quests, used_ai). Tidak pernah error: kalau AI gagal, pakai quest dasar."""
-    from django.utils import timezone
-
+    """Return (xp, quests, used_ai, summary). Tidak pernah error: kalau AI gagal, pakai quest dasar."""
     hours = max(1, round((due - timezone.now()).total_seconds() / 3600))
     try:
-        xp, quests = _ask_ai(title, hours, materi)
-        return xp, quests, True
+        xp, quests, summary = _ask_ai(title, hours, materi)
+        return xp, quests, True, summary
     except Exception as e:
         print(f"[AI ERROR] {type(e).__name__}: {e}")
         xp, quests = fallback(materi)
-        return xp, quests, False
+        return xp, quests, False, ""
 
 
 def register_activity(profile):

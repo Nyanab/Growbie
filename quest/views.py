@@ -79,13 +79,14 @@ def deadline_add(request):
                         initial={"date": tomorrow.date(), "time": "09:00"})
     if request.method == "POST" and form.is_valid():
         cd = form.cleaned_data
-        xp, quests, used_ai = services.make_quests(cd["title"], cd["due"], cd["materi"])
+        xp, quests, used_ai, summary = services.make_quests(cd["title"], cd["due"], cd["materi"])
         d = Deadline.objects.create(title=cd["title"], due=cd["due"],
                                     materi=cd["materi"], reward_xp=xp)
         Quest.objects.bulk_create(
-            [Quest(deadline=d, text=q["text"], minutes=q["minutes"]) for q in quests])
+            [Quest(deadline=d, text=q["text"], detail=q.get("detail", ""),
+                minutes=q["minutes"]) for q in quests])
         if used_ai:
-            messages.success(request, f"Deadline added! {len(quests)} quests ready.")
+            messages.success(request, summary or f"Deadline added! {len(quests)} quests ready.")
         else:
             messages.info(request, "AI isn't available, so we used basic quests instead.")
         return redirect("home")

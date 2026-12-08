@@ -179,3 +179,5 @@ class Quest(models.Model):
 
     def __str__(self):
         return self.text
+
+    detail = models.CharField(max_length=300, blank=True, default="")

@@ -5,6 +5,14 @@
 {% block content %}
 
 <style>
+    .detail-desc {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+        color: #5d6b62;
+        margin-top: 4px;
+    }
+
     .detail-page {
         max-width: 1200px;
         margin: 0 auto;
@@ -371,7 +379,7 @@
     <section>
 
         <h2 class="detail-section-title">
-            Quest Recommendation from AI
+            Quest Recommendation
         </h2>
 
         {% for quest in deadline.quests.all %}
@@ -389,6 +397,7 @@
 
                 <span class="detail-text">
                     {{ quest.text }}
+                    {% if quest.detail %}<small class="detail-desc">{{ quest.detail }}</small>{% endif %}
                 </span>
 
             </button>
