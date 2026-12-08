@@ -39,8 +39,8 @@
     <div class="grid">
       {% for d in deadlines %}
       <article class="card {{ d.status }}" role="link" tabindex="0"
-               onclick="window.location.href='{% url 'deadline_detail' d.pk %}'"
-               onkeydown="if (event.key === 'Enter') window.location.href='{% url 'deadline_detail' d.pk %}'"
+               onclick="window.location.href='{% url 'deadline_detail' d.pk %}?from=home'"
+               onkeydown="if (event.key === 'Enter') window.location.href='{% url 'deadline_detail' d.pk %}?from=home'"
                style="cursor: pointer;">
         <h3>{{ d.title }}</h3>
         <span class="pill"><i></i>{{ d.time_left }}</span>

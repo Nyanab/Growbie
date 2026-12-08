@@ -26,12 +26,22 @@
         text-align: center;
     }
 
+    /* Same round back button as the Add deadline page */
     .detail-back {
         position: absolute;
         left: 0;
-        color: inherit;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, .85);
+        color: #4A3FC0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(108, 92, 231, .18);
         text-decoration: none;
-        font-size: 30px;
     }
 
     .detail-info {
@@ -179,7 +189,7 @@
         }
 
         .detail-header {
-            padding-left: 30px;
+            padding: 0 56px;
         }
     }
 
@@ -319,7 +329,9 @@
 <main class="detail-page">
 
     <header class="detail-header">
-        <a class="detail-back" href="{% url 'home' %}" aria-label="Back to Home">‹</a>
+        <a class="detail-back" href="{{ back_url }}" aria-label="Back to {{ back_label }}">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>
+        </a>
 
         <h1>{{ deadline.title }}</h1>
     </header>
@@ -364,7 +376,7 @@
 
         {% for quest in deadline.quests.all %}
 
-        <form class="detail-quest-form" method="post" action="{% url 'toggle_quest' deadline.pk quest.pk %}">
+        <form class="detail-quest-form" method="post" action="{% url 'toggle_quest' deadline.pk quest.pk %}?from={{ back_key }}">
 
             {% csrf_token %}
 

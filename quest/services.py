@@ -90,6 +90,8 @@ def feed_pet_service(profile, xp_amount=5):
     actual_feed = min(xp_amount, profile.xp_balance)
     old_stage = profile.pet_stage
     old_badge = profile.commitment_badge_level
+    old_target = profile.progress_target
+    old_goal = profile.progress_goal_name
 
     profile.xp_balance -= actual_feed
     profile.pet_food_xp += actual_feed
@@ -107,6 +109,13 @@ def feed_pet_service(profile, xp_amount=5):
         "next_target": profile.next_evolution_target,
         "badge_unlocked": new_badge > old_badge,
         "badge_name": profile.commitment_badge_roman,
+        # XP bar: progress toward the next goal (evolution, then Commitment levels)
+        "progress_percent": profile.progress_percent,
+        "progress_target": profile.progress_target,
+        "progress_goal": profile.progress_goal_name,
+        "bar_reset": profile.progress_target != old_target,
+        "previous_target": old_target,
+        "previous_goal": old_goal,
     }
 
 

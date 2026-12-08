@@ -16,7 +16,7 @@
     <div id="pet-app"
          class="pet-stage-wrapper"
          data-food-xp="{{ profile.pet_food_xp|default:0 }}"
-         data-next-target="{{ profile.next_evolution_target|default:'' }}"
+         data-progress="{{ profile.progress_percent }}"
          data-feed-url="{% url 'feed_pet' %}"
          data-pet-name="{{ profile.pet_name|default:'Growbie' }}"
          data-img1="{% static 'quest/img/pet_1.png' %}"
@@ -52,15 +52,7 @@
         <!-- Progress Bar & Info XP -->
         <div class="xp-section">
             <div class="xp-labels">
-                <span id="xp-progress-text">
-                    {% if profile.pet_stage == 1 %}
-                        {{ profile.pet_food_xp }}/100 XP to Adolescent
-                    {% elif profile.pet_stage == 2 %}
-                        {{ profile.pet_food_xp }}/300 XP to Adult
-                    {% else %}
-                        {{ profile.pet_food_xp }} XP (Max Evolution)
-                    {% endif %}
-                </span>
+                <span id="xp-progress-text">{{ profile.pet_food_xp }}/{{ profile.progress_target }} XP to {{ profile.progress_goal_name }}</span>
                 <span><span id="xp-balance">{{ profile.xp_balance }}</span> XP available</span>
             </div>
 
@@ -71,14 +63,7 @@
 
         <!-- Tombol Feed Ungu -->
         <button id="feed-btn" class="feed-button" {% if profile.xp_balance <= 0 %}disabled{% endif %}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
-                <path d="M18 12v.5"/>
-                <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
-                <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
-                <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/>
-                <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>
-            </svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l5-3v12l-5-3c-4 3-10 2-13-3z"/></svg>
             <span>Feed {{ profile.pet_name|default:"my_pet" }} (-5 XP)</span>
         </button>
 
@@ -123,26 +108,67 @@
             return cookieValue;
         }
 
-        function updateProgress(foodXp, nextTarget) {
-            if (!nextTarget) {
-                progressFill.style.width = '100%';
-                return;
-            }
-            let prevTarget = nextTarget === 100 ? 0 : (nextTarget === 300 ? 100 : 300);
-            let percentage = ((foodXp - prevTarget) / (nextTarget - prevTarget)) * 100;
-            progressFill.style.width = Math.min(100, Math.max(0, percentage)) + '%';
+        // Width of the XP bar, as a percentage worked out by the server
+        function setProgress(percent) {
+            progressFill.style.width = Math.min(100, Math.max(0, percent)) + '%';
         }
 
-        const initialFoodXp = Number(petApp.dataset.foodXp) || 0;
-        const initialNextTarget = petApp.dataset.nextTarget ? Number(petApp.dataset.nextTarget) : null;
-        updateProgress(initialFoodXp, initialNextTarget);
+        // Small pop-up at the top (same look as the other notifications)
+        function showPopup(message) {
+            let box = document.querySelector('.toasts');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'toasts';
+                box.setAttribute('role', 'status');
+                document.body.appendChild(box);
+            }
+            const toast = document.createElement('p');
+            toast.className = 'toast success';
+            toast.textContent = message;
+            box.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
 
-        let isRequestPending = false;
+        setProgress(Number(petApp.dataset.progress) || 0);
 
-        async function handleFeed() {
-            if (isRequestPending || feedBtn.disabled) return;
-            isRequestPending = true;
+        // ---- feeding ----
+        // Holding the space key does not keep feeding (each press feeds once).
+        // Every press counts: presses are queued while a request is running.
+        // Quick presses make the XP bar animate faster so it keeps up.
+        const MAX_QUEUE = 20;
+        let pendingFeeds = 0;
+        let isFeeding = false;
+        let lastTapAt = 0;
+        let barMs = 300;
 
+        function noteTap() {
+            const now = performance.now();
+            const gap = now - lastTapAt;
+            lastTapAt = now;
+            barMs = Math.round(Math.min(300, Math.max(90, gap * 0.8)));
+        }
+
+        function handleFeed() {
+            if (feedBtn.disabled) return;
+            noteTap();
+            if (pendingFeeds < MAX_QUEUE) pendingFeeds++;
+            if (!isFeeding) runFeeds();
+        }
+
+        async function runFeeds() {
+            isFeeding = true;
+            while (pendingFeeds > 0 && !feedBtn.disabled) {
+                pendingFeeds--;
+                await feedOnce();
+            }
+            pendingFeeds = 0;
+            isFeeding = false;
+        }
+
+        async function feedOnce() {
             petArea.classList.add('pet-eat-anim');
             setTimeout(() => petArea.classList.remove('pet-eat-anim'), 160);
 
@@ -159,14 +185,13 @@
                 if (data.success) {
                     xpBalanceEl.textContent = data.xp_balance;
 
-                    // Evolved: let the bar fill all the way to the end first,
-                    // then move on to the next stage
-                    if (data.evolved) {
-                        const oldTarget = data.pet_stage === 2 ? 100 : 300;
-                        const oldGoal = data.pet_stage === 2 ? "Adolescent" : "Adult";
-                        xpProgressTextEl.textContent = `${oldTarget}/${oldTarget} XP to ${oldGoal}`;
+                    // The bar's goal was reached (an evolution, or a new Commitment after Adult):
+                    // fill the bar to the very end first, then start the next goal from 0%
+                    if (data.bar_reset) {
+                        xpProgressTextEl.textContent = `${data.previous_target}/${data.previous_target} XP to ${data.previous_goal}`;
+                        progressFill.style.transitionDuration = '';   // normal speed for the final fill
                         progressFill.style.width = '100%';
-                        await new Promise(resolve => setTimeout(resolve, 600));
+                        await new Promise(resolve => setTimeout(resolve, 500));
                     }
 
                     if (data.pet_stage === 1) {
@@ -183,20 +208,17 @@
                         petImg.alt = "Adult Pet";
                     }
 
-                    if (data.next_target) {
-                        const nextStageName = data.pet_stage === 1 ? "Adolescent" : "Adult";
-                        xpProgressTextEl.textContent = `${data.pet_food_xp}/${data.next_target} XP to ${nextStageName}`;
-                    } else {
-                        xpProgressTextEl.textContent = `${data.pet_food_xp} XP (Max Evolution)`;
-                    }
+                    xpProgressTextEl.textContent = `${data.pet_food_xp}/${data.progress_target} XP to ${data.progress_goal}`;
 
-                    if (data.evolved) {
+                    if (data.bar_reset) {
+                        // jump back to 0% without animating backwards
                         progressFill.style.transition = 'none';
-                        updateProgress(data.pet_food_xp, data.next_target);
+                        setProgress(data.progress_percent);
                         void progressFill.offsetWidth;   // apply the change before turning animation back on
                         progressFill.style.transition = '';
                     } else {
-                        updateProgress(data.pet_food_xp, data.next_target);
+                        progressFill.style.transitionDuration = barMs + 'ms';   // faster when tapping quickly
+                        setProgress(data.progress_percent);
                     }
 
                     if (data.badge_name) {
@@ -208,14 +230,22 @@
                         alert(`Selamat! ${petApp.dataset.petName} berevolusi ke tahap ${stagePillEl.textContent}!`);
                     }
 
+                    if (data.badge_unlocked) {
+                        showPopup(`🏅 ${data.badge_name} unlocked!`);
+                    }
+
                     if (data.xp_balance <= 0) {
                         feedBtn.disabled = true;
                     }
+
+                    // Don't keep feeding through a level-up
+                    if (data.bar_reset || data.evolved) pendingFeeds = 0;
+                } else {
+                    pendingFeeds = 0;
                 }
             } catch (error) {
                 console.error("Terjadi kesalahan saat memberi makan:", error);
-            } finally {
-                isRequestPending = false;
+                pendingFeeds = 0;
             }
         }
 
@@ -223,10 +253,15 @@
         petArea.addEventListener('click', handleFeed);
 
         document.addEventListener('keydown', (event) => {
-            if (event.code === 'Space') {
-                event.preventDefault();
-                handleFeed();
-            }
+            if (event.code !== 'Space') return;
+            event.preventDefault();            // stop the page from scrolling
+            if (event.repeat) return;          // holding the key does not keep feeding
+            handleFeed();
+        });
+
+        // Stops a focused Feed button from also "clicking" itself when space is released
+        document.addEventListener('keyup', (event) => {
+            if (event.code === 'Space') event.preventDefault();
         });
     </script>
 </body>

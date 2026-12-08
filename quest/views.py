@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -15,6 +16,23 @@ from .models import Deadline, Profile, Quest
 def get_profile():
     profile, _ = Profile.objects.get_or_create(pk=1)
     return profile
+
+
+# Where the back button on a deadline's page goes, depending on where the player came from
+BACK_TARGETS = {
+    "home": ("home", "Home"),
+    "list": ("deadline_list", "Deadlines"),
+}
+
+
+def _back_key(request):
+    key = request.GET.get("from", "home")
+    return key if key in BACK_TARGETS else "home"
+
+
+def _detail_redirect(request, pk):
+    """Back to a deadline's page, remembering where the player came from."""
+    return redirect(f"{reverse('deadline_detail', args=[pk])}?from={_back_key(request)}")
 
 
 def welcome_pet(request):
@@ -85,9 +103,14 @@ def deadline_detail(request, pk):
         pk=pk
     )
 
+    key = _back_key(request)
+    url_name, label = BACK_TARGETS[key]
     return render(request, "quest/deadline_detail.html", {
         "profile": profile,
         "deadline": deadline,
+        "back_key": key,
+        "back_url": reverse(url_name),
+        "back_label": label,
     })
 
 
@@ -114,7 +137,7 @@ def toggle_quest(request, pk, quest_id):
                 request,
                 "You already spent this deadline's XP, so the quest can't be un-checked.",
             )
-            return redirect("deadline_detail", pk=pk)
+            return _detail_redirect(request, pk)
         quest.done = False
         quest.save(update_fields=["done"])
         if had_reward:
@@ -132,7 +155,7 @@ def toggle_quest(request, pk, quest_id):
         if xp:
             messages.success(request, f"Deadline complete! +{xp} XP")
 
-    return redirect("deadline_detail", pk=pk)
+    return _detail_redirect(request, pk)
 
 
 def profile(request):
@@ -211,17 +234,9 @@ def pet(request):
     if not profile.onboarded:
         return redirect("welcome_pet")
 
-    target = profile.next_evolution_target
-    if target:
-        prev_target = 0 if profile.pet_stage == 1 else 100
-        progress_percent = round(((profile.pet_food_xp - prev_target) / (target - prev_target)) * 100)
-        progress_percent = max(0, min(100, progress_percent))
-    else:
-        progress_percent = 100
-
     return render(request, "quest/pet.html", {
         "profile": profile,
-        "progress_percent": progress_percent,
+        "progress_percent": profile.progress_percent,
     })
 
 
@@ -235,13 +250,4 @@ def feed_pet(request):
     if not result["success"]:
         return JsonResponse(result, status=400)
 
-    target = result["next_target"]
-    if target:
-        prev_target = 0 if result["pet_stage"] == 1 else 100
-        progress_percent = round(((result["pet_food_xp"] - prev_target) / (target - prev_target)) * 100)
-        progress_percent = max(0, min(100, progress_percent))
-    else:
-        progress_percent = 100
-
-    result["progress_percent"] = progress_percent
     return JsonResponse(result)
