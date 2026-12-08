@@ -182,8 +182,8 @@ Growbie/
 |---| -- |
 | Keisha Nabila Anindya | Nyanab |
 | Laura Gaby Liviana Sinaga | lauuragab |
-| Maria Angelina Pasaribu | nazmiqt |
-| Muhammad Nazmi Hamizan | mar8-yo |
+| Maria Angelina Pasaribu | mar8-yo |
+| Muhammad Nazmi Hamizan | nazmiqt |
 
 ## 📄 Lisensi
 
