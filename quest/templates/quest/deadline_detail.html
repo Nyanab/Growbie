@@ -342,14 +342,14 @@
         </span>
 
         <span class="detail-chip">
-            Materi: {{ deadline.materi|default:"-" }}
+            Subject: {{ deadline.materi|default:"-" }}
         </span>
     </div>
 
     <section class="detail-progress {% if deadline.is_complete %}is-complete{% endif %}">
 
         <div class="detail-progress-top">
-            <strong>Progress Tugas</strong>
+            <strong>Task progress</strong>
             <strong>{{ deadline.percent }}%</strong>
         </div>
 
@@ -371,7 +371,7 @@
     <section>
 
         <h2 class="detail-section-title">
-            Quest Rekomendasi AI
+            Quest Recommendation from AI
         </h2>
 
         {% for quest in deadline.quests.all %}
@@ -402,7 +402,7 @@
     </section>
 
     <section class="detail-reward">
-        <span>Hadiah setelah selesai</span>
+        <span>Reward after finished</span>
         <strong>+{{ deadline.reward_xp }} XP</strong>
     </section>
 
