@@ -158,18 +158,6 @@ Growbie/
                                   └─ /profile/         profil
 ```
 
-## 🗺️ Rencana Pengembangan
-
-- [x] Onboarding (nama pet, nama dan foto pemain)
-- [x] Halaman Home dan kartu deadline
-- [x] Tambah deadline dengan quest dari AI
-- [x] Halaman peliharaan dan sistem makan
-- [x] XP otomatis saat quest selesai
-- [x] Streak harian
-- [ ] Foto bukti pengerjaan
-- [ ] Login dan data terpisah untuk tiap pemain
-- [ ] Deploy
-
 ## 🔒 Catatan Keamanan
 
 - `.env`, `db.sqlite3`, dan folder `media/` tidak ikut ke GitHub (lihat `.gitignore`).
