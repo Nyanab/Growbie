@@ -14,5 +14,5 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("pet/", views.pet, name="pet"),
     path("pet/feed/", views.feed_pet, name="feed_pet"),
-
+    path("profile/reset/", views.reset_data, name="reset_data"),
 ]

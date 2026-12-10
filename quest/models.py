@@ -21,7 +21,7 @@ class Profile(models.Model):
     pet_name = models.CharField(max_length=30, blank=True)
     onboarded = models.BooleanField(default=False)
     streak = models.PositiveIntegerField(default=0)
-    xp_balance = models.PositiveIntegerField(default=50)
+    xp_balance = models.PositiveIntegerField(default=0)
     pet_food_xp = models.PositiveIntegerField(default=0)
     last_active = models.DateField(null=True, blank=True)
 

@@ -1,14 +1,17 @@
 {% extends "quest/base.html" %}
+{% load static %}
 {% block title %}Welcome · Growbie{% endblock %}
 {% block content %}
 <main class="welcome">
   <h1>Welcome to Growbie!</h1>
   <p class="lead">This is your very own pet!<br>Complete your deadline to feed it, and soon it will evolve.</p>
-  <div class="orb pet-orb" aria-hidden="true"></div>
+  <div class="orb pet-orb" aria-hidden="true">
+    <img src="{% static 'quest/img/pet_1.png' %}" alt="">
+  </div>
   <form method="post" class="welcome-form">
     {% csrf_token %}
     <label for="id_pet_name">Give your pet a name</label>
-    <input id="id_pet_name" name="pet_name" type="text" maxlength="30" placeholder="Dawnkit"
+    <input id="id_pet_name" name="pet_name" type="text" maxlength="30" placeholder="Emerald"
            value="{{ form.pet_name.value|default:'' }}" required autofocus>
     {% for e in form.pet_name.errors %}<p class="error">{{ e }}</p>{% endfor %}
     <button type="submit" class="btn">Okay</button>

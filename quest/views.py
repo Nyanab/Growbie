@@ -12,6 +12,8 @@ from . import services
 from .forms import DeadlineForm, PetNameForm, YouForm
 from .models import Deadline, Profile, Quest
 
+from django.db import transaction
+
 
 def get_profile():
     profile, _ = Profile.objects.get_or_create(pk=1)
@@ -252,3 +254,22 @@ def feed_pet(request):
         return JsonResponse(result, status=400)
 
     return JsonResponse(result)
+
+
+@require_POST
+def reset_data(request):
+    profile = get_profile()
+    if not profile.onboarded:
+        return redirect("welcome_pet")
+
+    with transaction.atomic():
+        # Deleting deadlines also deletes their quests (ForeignKey CASCADE)
+        Deadline.objects.all().delete()
+
+        # Put the progress fields back to their model defaults
+        for name in ["xp_balance", "pet_food_xp", "streak", "highest_streak", "last_active"]:
+            setattr(profile, name, Profile._meta.get_field(name).get_default())
+        profile.save()
+
+    messages.success(request, "Your data has been reset.")
+    return redirect("profile")

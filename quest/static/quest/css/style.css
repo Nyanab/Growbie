@@ -890,3 +890,16 @@ body.profile-page .profile-actions .edit-btn {
     min-height: 58px;
     box-sizing: border-box;
 }
+
+.welcome .pet-orb {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.welcome .pet-orb img {
+  width: 95%;
+  height: auto;
+  object-fit: contain;
+}
